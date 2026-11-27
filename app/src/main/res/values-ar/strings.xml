@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">ضاغط الفيديو</string>
+    <string name="compress_video">ضغط فيديو</string>
+    <string name="home_welcome">مرحباً</string>
+    <string name="settings">الإعدادات</string>
+    <string name="language">اللغة</string>
+    <string name="theme">المظهر</string>
+    <string name="preset_extreme">ضغط قصوى</string>
+    <string name="preset_extreme_desc">أصغر حجم ممكن مع انخفاض ملحوظ في الجودة.</string>
+    <string name="preset_high">ضغط عالي</string>
+    <string name="preset_high_desc">تقليل كبير في حجم الملف.</string>
+    <string name="preset_balanced">متوازن</string>
+    <string name="preset_balanced_desc">توازن جيد بين حجم الملف والجودة.</string>
+    <string name="preset_high_quality">جودة عالية</string>
+    <string name="preset_high_quality_desc">الحفاظ على مزيد من التفاصيل.</string>
+    <string name="preset_original">جودة أصلية</string>
+    <string name="preset_original_desc">ضغط متحفظ، يحفظ الجودة الأصلية.</string>
+    <string name="preset_custom">مخصص</string>
+    <string name="preset_custom_desc">تخصيص جميع الإعدادات.</string>
+</resources>
