@@ -90,8 +90,6 @@ data class CompressionConfig(
         }
         return minOf(sourceHeight, presetLimit).coerceAtLeast(2)
     }
-
-    fun getOutputFormat(): OutputFormat = outputFormat
 }
 
 sealed class CompressionState {

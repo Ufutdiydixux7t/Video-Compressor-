@@ -41,7 +41,7 @@ class VideoCompressorEngine(private val context: Context) {
             return CancelHandle { }
         }
 
-        val format = config.getOutputFormat()
+        val format = config.outputFormat
         val safeBaseName = video.name.substringBeforeLast('.', video.name)
             .replace(Regex("[\\\\/:*?\"<>|]"), "_")
             .trim()
@@ -61,9 +61,6 @@ class VideoCompressorEngine(private val context: Context) {
             .setVideoMimeType(MimeTypes.VIDEO_H264)
             .setAudioMimeType(MimeTypes.AUDIO_AAC)
             .setEncoderFactory(encoderFactory)
-        if (format == OutputFormat.THREE_GPP) {
-            transformerBuilder.setMuxerFactory(ThreeGppMuxerFactory())
-        }
         val transformer = transformerBuilder.build()
         val mainHandler = Handler(Looper.getMainLooper())
         val progressHolder = ProgressHolder()
