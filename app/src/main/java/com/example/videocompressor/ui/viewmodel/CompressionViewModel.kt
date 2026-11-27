@@ -11,16 +11,18 @@ import com.example.videocompressor.data.GalleryPermissionRequiredException
 import com.example.videocompressor.data.GallerySaver
 import com.example.videocompressor.data.VideoInfo
 import com.example.videocompressor.data.VideoRepository
+import com.example.videocompressor.database.VideoCompressorDatabase
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import java.io.File
 
 class CompressionViewModel(app: Application) : AndroidViewModel(app) {
     private val engine = VideoCompressorEngine(app)
-    private val repository = VideoRepository(com.example.videocompressor.database.VideoCompressorDatabase.getInstance(app))
+    private val repository = VideoRepository(VideoCompressorDatabase.getInstance(app))
+
     private val _state = MutableStateFlow<CompressionState>(CompressionState.Idle(null))
     val state: StateFlow<CompressionState> = _state.asStateFlow()
 
@@ -39,9 +41,11 @@ class CompressionViewModel(app: Application) : AndroidViewModel(app) {
             video = video,
             config = config,
             outputDir = outputDir,
-            onProgress = { p -> _state.value = CompressionState.Compressing(video, p) },
+            onProgress = { progress -> _state.value = CompressionState.Compressing(video, progress) },
             onComplete = { path -> saveToGalleryAndDatabase(video, path, config) },
-            onError = { e -> _state.value = CompressionState.Failed(video, e.message ?: "Error") },
+            onError = { error ->
+                _state.value = CompressionState.Failed(video, error.message ?: "Error")
+            },
             onCancelled = { _state.value = CompressionState.Cancelled(video) }
         )
     }
@@ -52,20 +56,7 @@ class CompressionViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val outputFile = File(path)
                 val galleryUri = GallerySaver.save(getApplication(), outputFile, config.outputFormat)
-                val compressedVideo = CompressedVideo(
-                    name = video.name,
-                    originalPath = video.uri,
-                    compressedPath = path,
-                    originalSize = video.size,
-                    compressedSize = outputFile.length(),
-                    durationMs = video.durationMs,
-                    width = video.width,
-                    height = video.height,
-                    preset = config.preset,
-                    format = config.outputFormat,
-                    createdAt = System.currentTimeMillis()
-                )
-                repository.insertVideo(compressedVideo)
+                recordCompression(video, galleryUri.toString(), outputFile, config)
                 _state.value = CompressionState.Completed(
                     video = video,
                     outputPath = path,
@@ -74,7 +65,12 @@ class CompressionViewModel(app: Application) : AndroidViewModel(app) {
                     compressedSize = outputFile.length()
                 )
             } catch (_: GalleryPermissionRequiredException) {
-                _state.value = CompressionState.NeedsGalleryPermission(video, path, config.outputFormat)
+                _state.value = CompressionState.NeedsGalleryPermission(
+                    video = video,
+                    outputPath = path,
+                    outputFormat = config.outputFormat,
+                    preset = config.preset
+                )
             } catch (error: Exception) {
                 _state.value = CompressionState.Failed(
                     video,
@@ -84,6 +80,30 @@ class CompressionViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private suspend fun recordCompression(
+        video: VideoInfo,
+        galleryUri: String,
+        outputFile: File,
+        config: CompressionConfig
+    ) {
+        repository.insertVideo(
+            CompressedVideo(
+                name = video.name,
+                originalPath = video.uri,
+                // Persist the MediaStore URI, not an inaccessible private cache path.
+                compressedPath = galleryUri,
+                originalSize = video.size,
+                compressedSize = outputFile.length(),
+                durationMs = video.durationMs,
+                width = video.width,
+                height = video.height,
+                preset = config.preset,
+                format = config.outputFormat,
+                createdAt = System.currentTimeMillis()
+            )
+        )
+    }
+
     fun savePendingOutput() {
         val pending = _state.value as? CompressionState.NeedsGalleryPermission ?: return
         _state.value = CompressionState.Saving(pending.video)
@@ -91,20 +111,11 @@ class CompressionViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val outputFile = File(pending.outputPath)
                 val galleryUri = GallerySaver.save(getApplication(), outputFile, pending.outputFormat)
-                val compressedVideo = CompressedVideo(
-                    name = pending.video.name,
-                    originalPath = pending.video.uri,
-                    compressedPath = pending.outputPath,
-                    originalSize = pending.video.size,
-                    compressedSize = outputFile.length(),
-                    durationMs = pending.video.durationMs,
-                    width = pending.video.width,
-                    height = pending.video.height,
-                    preset = pending.video.preset,
-                    format = pending.outputFormat,
-                    createdAt = System.currentTimeMillis()
+                val config = CompressionConfig(
+                    preset = pending.preset,
+                    outputFormat = pending.outputFormat
                 )
-                repository.insertVideo(compressedVideo)
+                recordCompression(pending.video, galleryUri.toString(), outputFile, config)
                 _state.value = CompressionState.Completed(
                     video = pending.video,
                     outputPath = pending.outputPath,

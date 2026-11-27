@@ -99,7 +99,8 @@ sealed class CompressionState {
     data class NeedsGalleryPermission(
         val video: VideoInfo,
         val outputPath: String,
-        val outputFormat: OutputFormat
+        val outputFormat: OutputFormat,
+        val preset: CompressionPreset
     ) : CompressionState()
     data class Completed(
         val video: VideoInfo,

@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">Video Compressor</string>
     <string name="compress_video">Compress Video</string>
-    <string name="home_welcome">Welcome</string>
+    <string name="home_welcome">Reduce video size</string>
     <string name="settings">Settings</string>
     <string name="language">Language</string>
     <string name="theme">Theme</string>
@@ -69,4 +69,21 @@
     <string name="play_compressed">Play compressed</string>
     <string name="size_reduction">Size reduction</string>
     <string name="quality_comparison">Quality comparison</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_library">Library</string>
+    <string name="home_tagline">Smaller files, same memories</string>
+    <string name="library_teaser_title">Your compressed videos</string>
+    <string name="library_teaser_body">Compare file sizes and play your saved videos.</string>
+    <string name="open">Open</string>
+    <string name="compression_settings">Compression settings</string>
+    <string name="processing">Processing…</string>
+    <string name="keep_app_open">Keep the app open until compression is complete.</string>
+    <string name="library_subtitle">All the videos you compressed, together in one place.</string>
+    <string name="remove_from_library">Remove from library</string>
+    <string name="video_not_found">This video is no longer in your library.</string>
+    <string name="play_video">Play</string>
+    <string name="settings_subtitle">Manage your videos and learn about the app.</string>
+    <string name="compression_options">Compression options</string>
+    <string name="compression_options_hint">Choose the format and quality level before compressing each video.</string>
+    <string name="version_label">Version %1$s</string>
 </resources>

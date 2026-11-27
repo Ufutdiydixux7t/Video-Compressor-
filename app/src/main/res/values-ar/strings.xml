@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">ضاغط الفيديو</string>
     <string name="compress_video">ضغط فيديو</string>
-    <string name="home_welcome">مرحباً</string>
+    <string name="home_welcome">صغّر حجم فيديوهاتك</string>
     <string name="settings">الإعدادات</string>
     <string name="language">اللغة</string>
     <string name="theme">المظهر</string>
@@ -69,4 +69,21 @@
     <string name="play_compressed">تشغيل المضغوط</string>
     <string name="size_reduction">تقليل الحجم</string>
     <string name="quality_comparison">مقارنة الجودة</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_library">المكتبة</string>
+    <string name="home_tagline">مساحة أقل، وذكريات أكثر</string>
+    <string name="library_teaser_title">فيديوهاتك المضغوطة</string>
+    <string name="library_teaser_body">اعرض فرق الحجم وشغّل الملفات المحفوظة.</string>
+    <string name="open">فتح</string>
+    <string name="compression_settings">إعدادات الضغط</string>
+    <string name="processing">جارٍ المعالجة…</string>
+    <string name="keep_app_open">أبقِ التطبيق مفتوحًا حتى يكتمل الضغط.</string>
+    <string name="library_subtitle">كل النسخ التي ضغطتها محفوظة في مكان واحد.</string>
+    <string name="remove_from_library">إزالة من المكتبة</string>
+    <string name="video_not_found">لم يعد هذا الفيديو موجودًا في المكتبة.</string>
+    <string name="play_video">تشغيل</string>
+    <string name="settings_subtitle">إدارة الفيديوهات ومعرفة خيارات التطبيق.</string>
+    <string name="compression_options">خيارات الضغط</string>
+    <string name="compression_options_hint">اختر الصيغة ومستوى الجودة لكل فيديو قبل الضغط.</string>
+    <string name="version_label">الإصدار %1$s</string>
 </resources>

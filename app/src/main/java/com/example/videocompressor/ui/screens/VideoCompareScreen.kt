@@ -1,9 +1,10 @@
 package com.example.videocompressor.ui.screens
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,11 +12,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -28,214 +30,146 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.videocompressor.R
 import com.example.videocompressor.data.CompressedVideo
+import com.example.videocompressor.ui.VideoThumbnail
 import com.example.videocompressor.ui.formatFileSize
 import com.example.videocompressor.ui.viewmodel.VideoLibraryViewModel
-import androidx.compose.foundation.clickable
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import kotlin.math.roundToInt
 
 @Composable
-fun VideoCompareScreen(
-    navController: NavController,
-    vm: VideoLibraryViewModel,
-    videoId: Long
-) {
-    val video by vm.getVideoById(videoId).collectAsState()
+fun VideoCompareScreen(navController: NavController, vm: VideoLibraryViewModel, videoId: Long) {
+    val video by vm.getVideoById(videoId).collectAsState(initial = null)
     val context = LocalContext.current
 
     if (video == null) {
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().padding(24.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(stringResource(R.string.compression_failed), style = MaterialTheme.typography.titleLarge)
-            Spacer(Modifier.height(8.dp))
-            TextButton(onClick = { navController.popBackStack() }) {
-                Text(stringResource(R.string.back_to_video))
-            }
+            Text(stringResource(R.string.video_not_found), style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.height(9.dp))
+            TextButton(onClick = { navController.popBackStack() }) { Text(stringResource(R.string.back)) }
         }
         return
     }
 
-    val difference = video.originalSize - video.compressedSize
-    val differencePercent = if (video.originalSize > 0L) {
-        (difference * 100.0 / video.originalSize).roundToInt()
+    val item = video ?: return
+    val difference = item.originalSize - item.compressedSize
+    val differencePercent = if (item.originalSize > 0L) {
+        (difference * 100.0 / item.originalSize).roundToInt()
     } else 0
 
-    Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        TextButton(onClick = { navController.popBackStack() }) {
-            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = null)
-            Text(stringResource(R.string.back), modifier = Modifier.padding(start = 6.dp))
-        }
-
-        Text(stringResource(R.string.compare_videos), style = MaterialTheme.typography.headlineMedium)
-
-        // Original video card
-        VideoCard(
-            title = stringResource(R.string.original),
-            subtitle = "${formatFileSize(video.originalSize)}  •  ${video.width}x${video.height}",
-            videoPath = video.originalPath,
-            icon = Icons.Outlined.PlayCircle,
-            onPlayClick = { playVideo(context, video.originalPath) }
-        )
-
-        Spacer(Modifier.height(16.dp))
-
-        // Compressed video card
-        VideoCard(
-            title = stringResource(R.string.compressed),
-            subtitle = "${formatFileSize(video.compressedSize)}  •  ${video.width}x${video.height}",
-            videoPath = video.compressedPath,
-            icon = Icons.Outlined.PlayCircle,
-            onPlayClick = { playVideo(context, video.compressedPath) },
-            badgeText = stringResource(
-                R.string.compressed_with,
-                video.preset.labelRes,
-                video.format.label
-            )
-        )
-
-        Spacer(Modifier.height(24.dp))
-
-        // Comparison stats
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+    Column(modifier = Modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 20.dp, top = 8.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(stringResource(R.string.size_reduction), style = MaterialTheme.typography.titleMedium)
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(stringResource(R.string.original_video), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(formatFileSize(video.originalSize), style = MaterialTheme.typography.titleSmall)
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(stringResource(R.string.compressed_video), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(formatFileSize(video.compressedSize), style = MaterialTheme.typography.titleSmall)
-                }
-
-                androidx.compose.foundation.layout.Divider(
-                    color = MaterialTheme.colorScheme.outlineVariant
-                )
-
-                Text(
-                    stringResource(
-                        R.string.space_saved,
-                        formatFileSize(difference),
-                        differencePercent
-                    ),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
+            TextButton(onClick = { navController.popBackStack() }) {
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
             }
+            Text(stringResource(R.string.compare_videos), style = MaterialTheme.typography.titleLarge)
         }
-
-        Spacer(Modifier.height(24.dp))
-
-        Button(
-            onClick = { playVideo(context, video.compressedPath) },
-            modifier = Modifier.fillMaxWidth().height(56.dp),
-            shape = RoundedCornerShape(16.dp)
+        Column(
+            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(15.dp)
         ) {
-            Icon(Icons.Outlined.PlayCircle, contentDescription = null)
-            Text(stringResource(R.string.play_compressed), modifier = Modifier.padding(start = 8.dp))
+            Text(item.name, style = MaterialTheme.typography.titleMedium)
+            ComparisonVideoCard(
+                title = stringResource(R.string.original),
+                size = item.originalSize,
+                source = item.originalPath,
+                onPlay = { playVideo(context, item.originalPath) }
+            )
+            ComparisonVideoCard(
+                title = stringResource(R.string.compressed),
+                size = item.compressedSize,
+                source = item.compressedPath,
+                onPlay = { playVideo(context, item.compressedPath) }
+            )
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(23.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                    Text(stringResource(R.string.size_reduction), style = MaterialTheme.typography.titleMedium)
+                    CompareSizeRow(stringResource(R.string.original_video), formatFileSize(item.originalSize))
+                    CompareSizeRow(stringResource(R.string.compressed_video), formatFileSize(item.compressedSize))
+                    val summary = when {
+                        item.originalSize <= 0L -> stringResource(R.string.size_comparison_unavailable)
+                        difference > 0L -> stringResource(R.string.space_saved, formatFileSize(difference), differencePercent)
+                        difference < 0L -> stringResource(R.string.size_increased, formatFileSize(-difference), -differencePercent)
+                        else -> stringResource(R.string.same_size)
+                    }
+                    Text(summary, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+                }
+            }
+            Button(
+                onClick = { playVideo(context, item.compressedPath) },
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                shape = RoundedCornerShape(18.dp)
+            ) {
+                Icon(Icons.Outlined.PlayArrow, contentDescription = null)
+                Text(stringResource(R.string.play_compressed), modifier = Modifier.padding(start = 8.dp))
+            }
+            Spacer(Modifier.height(10.dp))
         }
     }
 }
 
 @Composable
-fun VideoCard(
-    title: String,
-    subtitle: String,
-    videoPath: String,
-    icon: androidx.compose.material.icons.filled.Icon,
-    onPlayClick: () -> Unit,
-    badgeText: String? = null
-) {
+private fun ComparisonVideoCard(title: String, size: Long, source: String, onPlay: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
-        Column(
-            modifier = Modifier.padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            VideoThumbnail(
+                source = source,
+                contentDescription = title,
+                modifier = Modifier.fillMaxWidth().height(150.dp)
+            )
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(title, style = MaterialTheme.typography.titleLarge)
-                    Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(title, style = MaterialTheme.typography.titleSmall)
+                    Text(formatFileSize(size), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (badgeText != null) {
-                    Text(
-                        badgeText,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                TextButton(onClick = onPlay) {
+                    Icon(Icons.Outlined.PlayArrow, contentDescription = null)
+                    Text(stringResource(R.string.play_video), modifier = Modifier.padding(start = 3.dp))
                 }
-            }
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(180.dp)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(12.dp))
-            ) {
-                androidx.compose.material3.Icon(
-                    icon,
-                    contentDescription = title,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .size(64.dp)
-                        .align(Alignment.Center)
-                )
-            }
-
-            Button(
-                onClick = onPlayClick,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Icon(Icons.Outlined.PlayCircle, contentDescription = null)
-                Text(stringResource(R.string.play_compressed), modifier = Modifier.padding(start = 8.dp))
             }
         }
     }
 }
 
-private fun playVideo(context: android.content.Context, path: String) {
-    val intent = Intent(Intent.ACTION_VIEW).apply {
-        val uri = if (path.startsWith("content://")) {
-            Uri.parse(path)
-        } else {
-            Uri.parse("file://$path")
-        }
-        setDataAndType(uri, "video/*")
-        flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
+@Composable
+private fun CompareSizeRow(label: String, value: String) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.titleSmall)
     }
-    context.startActivity(intent)
+}
+
+private fun playVideo(context: Context, source: String) {
+    val uri = Uri.parse(source)
+    val intent = Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(uri, "video/*")
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    runCatching { context.startActivity(intent) }
 }
