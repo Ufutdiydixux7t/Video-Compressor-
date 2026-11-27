@@ -57,4 +57,16 @@
     <string name="settings_info">اختر MP4 أو 3GP ومستوى الضغط قبل كل عملية. تُحفظ الفيديوهات المكتملة في Movies / VideoCompressor.</string>
     <string name="unknown_size">غير معروف</string>
     <string name="size_comparison_unavailable">تعذرت قراءة حجم الفيديو الأصلي، لذلك لا يمكن حساب الفرق.</string>
+    <string name="video_library">مكتبة الفيديو</string>
+    <string name="library_empty">لا توجد فيديوهات مضغوطة بعد</string>
+    <string name="library_empty_hint">اضغط فيديو ليظهر هنا</string>
+    <string name="delete">حذف</string>
+    <string name="compressed_with">مضغوط بـ %1$s (%2$s)</string>
+    <string name="compare_videos">مقارنة الفيديوهات</string>
+    <string name="original">الأصلي</string>
+    <string name="compressed">المضغوط</string>
+    <string name="play_original">تشغيل الأصلي</string>
+    <string name="play_compressed">تشغيل المضغوط</string>
+    <string name="size_reduction">تقليل الحجم</string>
+    <string name="quality_comparison">مقارنة الجودة</string>
 </resources>

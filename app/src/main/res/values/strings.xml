@@ -57,4 +57,16 @@
     <string name="settings_info">Select MP4 or 3GP and a compression level before each export. Finished videos are saved to Movies / VideoCompressor.</string>
     <string name="unknown_size">Unknown</string>
     <string name="size_comparison_unavailable">The original size could not be read, so the difference is unavailable.</string>
+    <string name="video_library">Video Library</string>
+    <string name="library_empty">No compressed videos yet</string>
+    <string name="library_empty_hint">Compress a video to see it appear here</string>
+    <string name="delete">Delete</string>
+    <string name="compressed_with">Compressed with %1$s (%2$s)</string>
+    <string name="compare_videos">Compare Videos</string>
+    <string name="original">Original</string>
+    <string name="compressed">Compressed</string>
+    <string name="play_original">Play original</string>
+    <string name="play_compressed">Play compressed</string>
+    <string name="size_reduction">Size reduction</string>
+    <string name="quality_comparison">Quality comparison</string>
 </resources>
