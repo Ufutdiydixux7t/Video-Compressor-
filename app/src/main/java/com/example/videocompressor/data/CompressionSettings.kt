@@ -1,10 +1,6 @@
 package com.example.videocompressor.data
 
 import com.example.videocompressor.R
-import androidx.media3.transformer.ExportResult
-import androidx.media3.transformer.Transformer
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 
 data class VideoInfo(
     val uri: String,
@@ -15,7 +11,8 @@ data class VideoInfo(
     val height: Int,
     val frameRate: Float,
     val mimeType: String,
-    val rotationDegrees: Int = 0
+    val rotationDegrees: Int = 0,
+    val sourceBitrate: Int = 0
 )
 
 enum class CompressionPreset(val labelRes: Int, val descriptionRes: Int) {
@@ -29,8 +26,7 @@ enum class CompressionPreset(val labelRes: Int, val descriptionRes: Int) {
 
 enum class OutputFormat(val label: String, val mimeType: String, val extension: String) {
     MP4("MP4", "video/mp4", ".mp4"),
-    WEBM("WebM", "video/webm", ".webm"),
-    MKV("MKV", "video/x-matroska", ".mkv")
+    THREE_GPP("3GP", "video/3gpp", ".3gp")
 }
 
 data class CustomSettings(
@@ -57,38 +53,63 @@ enum class Resolution(val label: String, val width: Int?, val height: Int?) {
 data class CompressionConfig(
     val preset: CompressionPreset = CompressionPreset.BALANCED,
     val customSettings: CustomSettings = CustomSettings(),
-    val outputFileName: String = ""
+    val outputFileName: String = "",
+    val outputFormat: OutputFormat = OutputFormat.MP4
 ) {
-    fun getVideoBitrate(video: VideoInfo): Int = when (preset) {
-        CompressionPreset.EXTREME -> 500_000
-        CompressionPreset.HIGH -> 1_000_000
-        CompressionPreset.BALANCED -> 2_000_000
-        CompressionPreset.HIGH_QUALITY -> 4_000_000
-        CompressionPreset.ORIGINAL -> 8_000_000
-        CompressionPreset.CUSTOM -> if (customSettings.videoBitrate > 0) customSettings.videoBitrate else 2_000_000
+    fun getVideoBitrate(video: VideoInfo): Int {
+        val cap = when (preset) {
+            CompressionPreset.EXTREME -> 650_000
+            CompressionPreset.HIGH -> 1_000_000
+            CompressionPreset.BALANCED -> 1_600_000
+            CompressionPreset.HIGH_QUALITY -> 3_000_000
+            CompressionPreset.ORIGINAL -> 6_000_000
+            CompressionPreset.CUSTOM -> customSettings.videoBitrate.takeIf { it > 0 } ?: 1_600_000
+        }
+        val estimatedSourceBitrate = video.sourceBitrate.takeIf { it > 0 }
+            ?: if (video.durationMs > 0) ((video.size * 8_000L) / video.durationMs).toInt() else cap
+        val compressionRatio = when (preset) {
+            CompressionPreset.EXTREME -> 0.45
+            CompressionPreset.HIGH -> 0.62
+            CompressionPreset.BALANCED -> 0.78
+            CompressionPreset.HIGH_QUALITY -> 0.90
+            CompressionPreset.ORIGINAL -> 0.96
+            CompressionPreset.CUSTOM -> 0.75
+        }
+        return minOf(cap, (estimatedSourceBitrate * compressionRatio).toInt().coerceAtLeast(180_000))
     }
 
-    fun getResolution(video: VideoInfo): Resolution = when (preset) {
-        CompressionPreset.EXTREME -> Resolution.SD_480
-        CompressionPreset.HIGH -> Resolution.HD_720
-        CompressionPreset.BALANCED -> Resolution.HD_720
-        CompressionPreset.HIGH_QUALITY -> Resolution.FHD_1080
-        CompressionPreset.ORIGINAL -> Resolution.ORIGINAL
-        CompressionPreset.CUSTOM -> customSettings.resolution
+    fun getTargetHeight(video: VideoInfo): Int {
+        val sourceHeight = video.height.takeIf { it > 0 } ?: 720
+        val presetLimit = when (preset) {
+            CompressionPreset.EXTREME -> 480
+            CompressionPreset.HIGH -> 720
+            CompressionPreset.BALANCED -> 720
+            CompressionPreset.HIGH_QUALITY -> 1080
+            CompressionPreset.ORIGINAL -> sourceHeight
+            CompressionPreset.CUSTOM -> customSettings.resolution.height ?: sourceHeight
+        }
+        return minOf(sourceHeight, presetLimit).coerceAtLeast(2)
     }
 
-    fun getOutputFormat(): OutputFormat = when (preset) {
-        CompressionPreset.CUSTOM -> customSettings.outputFormat
-        else -> OutputFormat.MP4
-    }
+    fun getOutputFormat(): OutputFormat = outputFormat
 }
 
 sealed class CompressionState {
     data class Idle(val video: VideoInfo?) : CompressionState()
-    data class Estimating(val video: VideoInfo) : CompressionState()
-    data class Ready(val video: VideoInfo, val estimatedSize: Long) : CompressionState()
     data class Compressing(val video: VideoInfo, val progress: Float) : CompressionState()
-    data class Completed(val video: VideoInfo, val outputPath: String, val originalSize: Long, val compressedSize: Long) : CompressionState()
+    data class Saving(val video: VideoInfo, val progress: Float = 1f) : CompressionState()
+    data class NeedsGalleryPermission(
+        val video: VideoInfo,
+        val outputPath: String,
+        val outputFormat: OutputFormat
+    ) : CompressionState()
+    data class Completed(
+        val video: VideoInfo,
+        val outputPath: String,
+        val galleryUri: String,
+        val originalSize: Long,
+        val compressedSize: Long
+    ) : CompressionState()
     data class Failed(val video: VideoInfo, val error: String) : CompressionState()
     data class Cancelled(val video: VideoInfo) : CompressionState()
 }

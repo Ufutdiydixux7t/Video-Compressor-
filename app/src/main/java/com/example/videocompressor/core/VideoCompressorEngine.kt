@@ -2,20 +2,29 @@ package com.example.videocompressor.core
 
 import android.content.Context
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.effect.Presentation
 import androidx.media3.transformer.Composition
+import androidx.media3.transformer.DefaultEncoderFactory
 import androidx.media3.transformer.EditedMediaItem
+import androidx.media3.transformer.Effects
 import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
+import androidx.media3.transformer.ProgressHolder
 import androidx.media3.transformer.Transformer
+import androidx.media3.transformer.VideoEncoderSettings
 import com.example.videocompressor.data.CompressionConfig
+import com.example.videocompressor.data.OutputFormat
 import com.example.videocompressor.data.VideoInfo
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 
-@androidx.media3.common.util.UnstableApi
+@UnstableApi
 class VideoCompressorEngine(private val context: Context) {
-
     fun compress(
         video: VideoInfo,
         config: CompressionConfig,
@@ -26,42 +35,105 @@ class VideoCompressorEngine(private val context: Context) {
         onCancelled: () -> Unit
     ): CancelHandle {
         val cancelled = AtomicBoolean(false)
-        val outputFormat = config.getOutputFormat()
-        val outName = "compressed_${System.currentTimeMillis()}${outputFormat.extension}"
-        val outFile = File(outputDir, outName)
+        val finished = AtomicBoolean(false)
+        if (!outputDir.exists() && !outputDir.mkdirs()) {
+            onError(IllegalStateException("Could not create temporary output folder"))
+            return CancelHandle { }
+        }
 
-        val mediaItem = MediaItem.fromUri(Uri.parse(video.uri))
-
-        val transformer = Transformer.Builder(context).build()
+        val format = config.getOutputFormat()
+        val safeBaseName = video.name.substringBeforeLast('.', video.name)
+            .replace(Regex("[\\\\/:*?\"<>|]"), "_")
+            .trim()
+            .ifBlank { "video" }
+        val outputFile = File(
+            outputDir,
+            "${safeBaseName}_compressed_${System.currentTimeMillis()}${format.extension}"
+        )
+        val encoderFactory = DefaultEncoderFactory.Builder(context)
+            .setRequestedVideoEncoderSettings(
+                VideoEncoderSettings.Builder()
+                    .setBitrate(config.getVideoBitrate(video))
+                    .build()
+            )
+            .build()
+        val transformerBuilder = Transformer.Builder(context)
+            .setVideoMimeType(MimeTypes.VIDEO_H264)
+            .setAudioMimeType(MimeTypes.AUDIO_AAC)
+            .setEncoderFactory(encoderFactory)
+        if (format == OutputFormat.THREE_GPP) {
+            transformerBuilder.setMuxerFactory(ThreeGppMuxerFactory())
+        }
+        val transformer = transformerBuilder.build()
+        val mainHandler = Handler(Looper.getMainLooper())
+        val progressHolder = ProgressHolder()
+        val progressPoller = object : Runnable {
+            override fun run() {
+                if (finished.get()) return
+                try {
+                    val state = transformer.getProgress(progressHolder)
+                    if (state == Transformer.PROGRESS_STATE_AVAILABLE) {
+                        onProgress((progressHolder.progress / 100f).coerceIn(0f, 1f))
+                    }
+                } catch (_: Exception) {
+                    // Progress is best-effort; completion is reported by the listener.
+                }
+                if (!finished.get()) mainHandler.postDelayed(this, 250L)
+            }
+        }
+        fun finish() {
+            finished.set(true)
+            mainHandler.removeCallbacks(progressPoller)
+        }
 
         transformer.addListener(object : Transformer.Listener {
             override fun onCompleted(composition: Composition, exportResult: ExportResult) {
-                if (cancelled.get()) return
-                onComplete(outFile.absolutePath)
+                if (finished.compareAndSet(false, true)) {
+                    mainHandler.removeCallbacks(progressPoller)
+                    onProgress(1f)
+                    onComplete(outputFile.absolutePath)
+                }
             }
-            override fun onError(composition: Composition, exportResult: ExportResult, exportException: ExportException) {
-                if (cancelled.get()) { onCancelled(); return }
-                onError(exportException)
+
+            override fun onError(
+                composition: Composition,
+                exportResult: ExportResult,
+                exportException: ExportException
+            ) {
+                if (!finished.compareAndSet(false, true)) return
+                mainHandler.removeCallbacks(progressPoller)
+                if (cancelled.get()) onCancelled() else onError(exportException)
             }
         })
 
-        val progressHolder = androidx.media3.transformer.ProgressHolder()
-        val progressPoller = Thread {
-            while (!cancelled.get()) {
+        try {
+            val source = MediaItem.fromUri(Uri.parse(video.uri))
+            val effects = Effects(
+                emptyList(),
+                listOf(Presentation.createForHeight(config.getTargetHeight(video)))
+            )
+            val editedItem = EditedMediaItem.Builder(source)
+                .setEffects(effects)
+                .build()
+            transformer.start(editedItem, outputFile.absolutePath)
+            mainHandler.post(progressPoller)
+        } catch (error: Exception) {
+            finish()
+            onError(error)
+        }
+
+        return CancelHandle {
+            if (finished.compareAndSet(false, true)) {
+                cancelled.set(true)
+                mainHandler.removeCallbacks(progressPoller)
                 try {
-                    val state = transformer.getProgress(progressHolder)
-                    onProgress(progressHolder.progress.toFloat() / 100f)
-                    if (state == Transformer.PROGRESS_STATE_NOT_STARTED) break
-                } catch (_: Exception) {}
-                try { Thread.sleep(250) } catch (_: InterruptedException) { break }
+                    transformer.cancel()
+                } catch (_: Exception) {
+                    // Export may already have completed.
+                }
+                onCancelled()
             }
         }
-        progressPoller.start()
-
-        transformer.start(mediaItem, outFile.absolutePath)
-
-        return CancelHandle { cancelled.set(true); try { transformer.cancel() } catch (_: Exception) {} }
     }
-
     data class CancelHandle(val cancel: () -> Unit)
 }

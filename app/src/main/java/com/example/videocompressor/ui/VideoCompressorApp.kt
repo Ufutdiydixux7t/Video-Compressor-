@@ -16,11 +16,17 @@ fun VideoCompressorApp() {
     VideoCompressorTheme {
         val navController = rememberNavController()
         val vm: CompressionViewModel = viewModel()
+        val context = androidx.compose.ui.platform.LocalContext.current
         NavHost(navController = navController, startDestination = "home") {
             composable("home") { HomeScreen(navController, vm) }
             composable("videoinfo") {
                 val v = vm.selected.value
-                if (v != null) com.example.videocompressor.ui.screens.VideoInfoScreen(navController, v)
+                if (v != null) {
+                    com.example.videocompressor.ui.screens.VideoInfoScreen(navController, v) { config ->
+                        vm.start(v, config, context.cacheDir)
+                        navController.navigate("compress")
+                    }
+                }
             }
             composable("settings") { SettingsScreen(navController) }
             composable("compress") { CompressScreen(navController, vm) }
