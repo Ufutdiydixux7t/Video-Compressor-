@@ -75,15 +75,22 @@ private data class AppTab(
 fun VideoCompressorApp() {
     val context = androidx.compose.ui.platform.LocalContext.current
     val settings = remember(context) { SettingsDataStore(context) }
-    val language by settings.language.collectAsState(initial = "system")
+    val languageState by settings.language.collectAsState(initial = null)
     val themeMode by settings.theme.collectAsState(initial = "system")
     val defaultPresetName by settings.defaultPreset.collectAsState(initial = CompressionPreset.BALANCED.name)
     val defaultFormatName by settings.defaultFormat.collectAsState(initial = OutputFormat.MP4.name)
 
-    LaunchedEffect(language) {
-        val locales = if (language == "system") LocaleListCompat.getEmptyLocaleList()
-        else LocaleListCompat.forLanguageTags(language)
-        AppCompatDelegate.setApplicationLocales(locales)
+    LaunchedEffect(languageState) {
+        val targetLang = languageState ?: return@LaunchedEffect
+        val targetLocales = if (targetLang == "system") {
+            LocaleListCompat.getEmptyLocaleList()
+        } else {
+            LocaleListCompat.forLanguageTags(targetLang)
+        }
+        val currentLocales = AppCompatDelegate.getApplicationLocales()
+        if (currentLocales.toLanguageTags() != targetLocales.toLanguageTags()) {
+            AppCompatDelegate.setApplicationLocales(targetLocales)
+        }
     }
 
     val isDark = when (themeMode) {
