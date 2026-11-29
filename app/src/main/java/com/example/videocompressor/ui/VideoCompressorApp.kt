@@ -4,11 +4,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -177,43 +181,57 @@ private fun MainAppContent(
         },
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar(
-                    containerColor = Navy,
-                    contentColor = Ivory
+                val pillShape = RoundedCornerShape(30.dp)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    tabs.forEach { tab ->
-                        val selected = currentDestination?.hierarchy?.any { it.route == tab.route } == true
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = { navigateToTab(navController, tab.route) },
-                            icon = {
-                                Box(
-                                    modifier = Modifier
-                                        .size(38.dp)
-                                        .shadow(
-                                            elevation = if (selected) 7.dp else 0.dp,
-                                            shape = CircleShape,
-                                            ambientColor = Champagne.copy(alpha = 0.30f),
-                                            spotColor = Champagne.copy(alpha = 0.34f)
-                                        )
-                                        .background(
-                                            color = if (selected) Champagne.copy(alpha = 0.14f) else Color.Transparent,
-                                            shape = CircleShape
-                                        ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(tab.icon, contentDescription = null, modifier = Modifier.size(21.dp))
-                                }
-                            },
-                            label = { Text(stringResource(tab.label), style = MaterialTheme.typography.labelSmall) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = Champagne,
-                                selectedTextColor = Champagne,
-                                indicatorColor = Champagne.copy(alpha = 0.12f),
-                                unselectedIconColor = Ivory.copy(alpha = 0.76f),
-                                unselectedTextColor = Ivory.copy(alpha = 0.76f)
+                    NavigationBar(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .shadow(elevation = 14.dp, shape = pillShape)
+                            .clip(pillShape),
+                        containerColor = Navy,
+                        contentColor = Ivory,
+                        windowInsets = WindowInsets(0, 0, 0, 0)
+                    ) {
+                        tabs.forEach { tab ->
+                            val selected = currentDestination?.hierarchy?.any { it.route == tab.route } == true
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = { navigateToTab(navController, tab.route) },
+                                icon = {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(38.dp)
+                                            .shadow(
+                                                elevation = if (selected) 6.dp else 0.dp,
+                                                shape = CircleShape,
+                                                ambientColor = Champagne.copy(alpha = 0.30f),
+                                                spotColor = Champagne.copy(alpha = 0.34f)
+                                            )
+                                            .background(
+                                                color = if (selected) Color.White else Color.Transparent,
+                                                shape = CircleShape
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(tab.icon, contentDescription = null, modifier = Modifier.size(21.dp))
+                                    }
+                                },
+                                label = { Text(stringResource(tab.label), style = MaterialTheme.typography.labelSmall) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = Champagne,
+                                    selectedTextColor = Champagne,
+                                    indicatorColor = Color.Transparent,
+                                    unselectedIconColor = Ivory.copy(alpha = 0.76f),
+                                    unselectedTextColor = Ivory.copy(alpha = 0.76f)
+                                )
                             )
-                        )
+                        }
                     }
                 }
             }

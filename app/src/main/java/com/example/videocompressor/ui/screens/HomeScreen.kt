@@ -125,7 +125,10 @@ fun HomeScreen(navController: NavController, vm: CompressionViewModel) {
                     )
                     .padding(26.dp)
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
                     Box(
                         modifier = Modifier
                             .size(58.dp)
@@ -143,7 +146,8 @@ fun HomeScreen(navController: NavController, vm: CompressionViewModel) {
                     Text(
                         stringResource(R.string.home_card_title),
                         style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.onPrimary
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        textAlign = TextAlign.Center
                     )
                     Text(
                         stringResource(R.string.home_card_body),

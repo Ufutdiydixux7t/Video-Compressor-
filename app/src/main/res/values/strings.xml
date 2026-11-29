@@ -55,6 +55,7 @@
     <string name="compression_starting">Preparing video…</string>
     <string name="about_app">About Video Compressor</string>
     <string name="settings_info">Select MP4 or 3GP and a compression level before each export. Finished videos are saved to Movies / VideoCompressor.</string>
+    <string name="developer_credit">Developed by MOHAMMED AL-MADDI</string>
     <string name="unknown_size">Unknown</string>
     <string name="size_comparison_unavailable">The original size could not be read, so the difference is unavailable.</string>
     <string name="video_library">Video Library</string>
