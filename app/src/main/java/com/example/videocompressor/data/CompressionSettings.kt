@@ -57,13 +57,18 @@ data class CompressionConfig(
     val outputFormat: OutputFormat = OutputFormat.MP4
 ) {
     fun getVideoBitrate(video: VideoInfo): Int {
+        if (preset == CompressionPreset.CUSTOM) {
+            return customSettings.videoBitrate.takeIf { it > 0 }
+                ?.coerceIn(180_000, 50_000_000)
+                ?: 1_600_000
+        }
         val cap = when (preset) {
             CompressionPreset.EXTREME -> 650_000
             CompressionPreset.HIGH -> 1_000_000
             CompressionPreset.BALANCED -> 1_600_000
             CompressionPreset.HIGH_QUALITY -> 3_000_000
             CompressionPreset.ORIGINAL -> 6_000_000
-            CompressionPreset.CUSTOM -> customSettings.videoBitrate.takeIf { it > 0 } ?: 1_600_000
+            CompressionPreset.CUSTOM -> 1_600_000
         }
         val estimatedSourceBitrate = video.sourceBitrate.takeIf { it > 0 }
             ?: if (video.durationMs > 0) ((video.size * 8_000L) / video.durationMs).toInt() else cap

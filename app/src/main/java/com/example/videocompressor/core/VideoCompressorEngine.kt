@@ -57,8 +57,11 @@ class VideoCompressorEngine(private val context: Context) {
                     .build()
             )
             .build()
+        val videoMimeType = if (
+            config.preset.name == "CUSTOM" && config.customSettings.videoCodec.equals("h265", ignoreCase = true)
+        ) MimeTypes.VIDEO_H265 else MimeTypes.VIDEO_H264
         val transformerBuilder = Transformer.Builder(context)
-            .setVideoMimeType(MimeTypes.VIDEO_H264)
+            .setVideoMimeType(videoMimeType)
             .setAudioMimeType(MimeTypes.AUDIO_AAC)
             .setEncoderFactory(encoderFactory)
         val transformer = transformerBuilder.build()

@@ -16,7 +16,7 @@
     <string name="preset_original">Near Original</string>
     <string name="preset_original_desc">Keeps the source resolution with light compression.</string>
     <string name="preset_custom">Custom</string>
-    <string name="preset_custom_desc">Customize all settings.</string>
+    <string name="preset_custom_desc">Choose resolution, bitrate and codec yourself.</string>
     <string name="home_subtitle">Make your videos smaller and save a copy to your gallery.</string>
     <string name="home_card_title">Compress a video</string>
     <string name="home_card_body">Choose a video, select the output format and quality, then save the compressed copy to Movies.</string>
@@ -86,4 +86,20 @@
     <string name="compression_options">Compression options</string>
     <string name="compression_options_hint">Choose the format and quality level before compressing each video.</string>
     <string name="version_label">Version %1$s</string>
+    <string name="follow_system">System default</string>
+    <string name="language_arabic">Arabic</string>
+    <string name="language_english">English</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="default_compression">Default compression</string>
+    <string name="default_output_format">Default output format</string>
+    <string name="custom_settings">Custom settings</string>
+    <string name="custom_resolution">Video resolution</string>
+    <string name="resolution_original">Original</string>
+    <string name="target_bitrate">Target bitrate: %1$.1f Mbps</string>
+    <string name="custom_bitrate_hint">Choose a lower bitrate for a smaller file or a higher rate to preserve detail.</string>
+    <string name="video_codec">Video codec</string>
+    <string name="codec_h264">H.264 — wider compatibility</string>
+    <string name="codec_h265">H.265 — smaller files</string>
+    <string name="codec_hint">Some devices may not support H.265 encoding.</string>
 </resources>

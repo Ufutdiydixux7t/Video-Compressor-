@@ -24,14 +24,20 @@ import androidx.compose.material.icons.outlined.AspectRatio
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.DataUsage
 import androidx.compose.material.icons.outlined.Movie
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,7 +53,9 @@ import androidx.navigation.NavController
 import com.example.videocompressor.R
 import com.example.videocompressor.data.CompressionConfig
 import com.example.videocompressor.data.CompressionPreset
+import com.example.videocompressor.data.CustomSettings
 import com.example.videocompressor.data.OutputFormat
+import com.example.videocompressor.data.Resolution
 import com.example.videocompressor.data.VideoInfo
 import com.example.videocompressor.ui.VideoThumbnail
 import com.example.videocompressor.ui.formatDuration
@@ -57,15 +65,25 @@ import com.example.videocompressor.ui.formatFileSize
 fun VideoInfoScreen(
     navController: NavController,
     video: VideoInfo,
+    defaultPresetName: String,
+    defaultFormatName: String,
     onStartCompression: (CompressionConfig) -> Unit
 ) {
-    var selectedFormat by remember(video.uri) { mutableStateOf(OutputFormat.MP4) }
-    var selectedPreset by remember(video.uri) { mutableStateOf(CompressionPreset.BALANCED) }
-    val presets = listOf(
-        CompressionPreset.EXTREME,
-        CompressionPreset.BALANCED,
-        CompressionPreset.HIGH_QUALITY
-    )
+    val initialPreset = remember(defaultPresetName) {
+        runCatching { CompressionPreset.valueOf(defaultPresetName) }.getOrDefault(CompressionPreset.BALANCED)
+    }
+    val initialFormat = remember(defaultFormatName) {
+        runCatching { OutputFormat.valueOf(defaultFormatName) }.getOrDefault(OutputFormat.MP4)
+    }
+    var selectedFormat by remember(video.uri, initialFormat) { mutableStateOf(initialFormat) }
+    var selectedPreset by remember(video.uri, initialPreset) { mutableStateOf(initialPreset) }
+    var selectedResolution by remember(video.uri) { mutableStateOf(Resolution.ORIGINAL) }
+    var customVideoBitrate by remember(video.uri) {
+        mutableStateOf((video.sourceBitrate.takeIf { it > 0 } ?: 2_500_000).coerceIn(250_000, 20_000_000).toFloat())
+    }
+    var selectedCodec by remember(video.uri) { mutableStateOf("h264") }
+    var resolutionMenuExpanded by remember { mutableStateOf(false) }
+    val presets = CompressionPreset.entries.toList()
 
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
@@ -209,12 +227,90 @@ fun VideoInfoScreen(
                     }
                 }
             }
+
+            if (selectedPreset == CompressionPreset.CUSTOM) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(stringResource(R.string.custom_settings), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.custom_resolution), style = MaterialTheme.typography.labelLarge)
+                        Box {
+                            OutlinedButton(onClick = { resolutionMenuExpanded = true }) {
+                                Text(resolutionLabel(selectedResolution))
+                                Icon(Icons.Outlined.ExpandMore, contentDescription = null)
+                            }
+                            DropdownMenu(
+                                expanded = resolutionMenuExpanded,
+                                onDismissRequest = { resolutionMenuExpanded = false }
+                            ) {
+                                Resolution.entries.forEach { resolution ->
+                                    DropdownMenuItem(
+                                        text = { Text(resolutionLabel(resolution)) },
+                                        onClick = {
+                                            selectedResolution = resolution
+                                            resolutionMenuExpanded = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(R.string.target_bitrate, customVideoBitrate / 1_000_000f), modifier = Modifier.weight(1f))
+                        }
+                        Slider(
+                            value = customVideoBitrate,
+                            onValueChange = { customVideoBitrate = it },
+                            valueRange = 250_000f..20_000_000f,
+                            steps = 38
+                        )
+                        Text(stringResource(R.string.custom_bitrate_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+                        Text(stringResource(R.string.video_codec), style = MaterialTheme.typography.labelLarge)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            FilterChip(
+                                selected = selectedCodec == "h264",
+                                onClick = { selectedCodec = "h264" },
+                                label = { Text(stringResource(R.string.codec_h264)) }
+                            )
+                            FilterChip(
+                                selected = selectedCodec == "h265",
+                                onClick = { selectedCodec = "h265" },
+                                label = { Text(stringResource(R.string.codec_h265)) }
+                            )
+                        }
+                        Text(stringResource(R.string.codec_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
             Spacer(Modifier.height(4.dp))
         }
 
         Button(
             onClick = {
-                onStartCompression(CompressionConfig(preset = selectedPreset, outputFormat = selectedFormat))
+                val custom = CustomSettings(
+                    resolution = selectedResolution,
+                    videoBitrate = customVideoBitrate.toInt(),
+                    videoCodec = selectedCodec,
+                    outputFormat = selectedFormat
+                )
+                onStartCompression(
+                    CompressionConfig(
+                        preset = selectedPreset,
+                        customSettings = custom,
+                        outputFormat = selectedFormat
+                    )
+                )
             },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp).height(58.dp),
             shape = RoundedCornerShape(19.dp)
@@ -224,6 +320,10 @@ fun VideoInfoScreen(
         }
     }
 }
+
+@Composable
+private fun resolutionLabel(resolution: Resolution): String =
+    if (resolution == Resolution.ORIGINAL) stringResource(R.string.resolution_original) else resolution.label
 
 @Composable
 private fun VideoDetailRow(

@@ -21,7 +21,7 @@ object SettingsKeys {
 }
 
 class SettingsDataStore(private val context: Context) {
-    val language: Flow<String> = context.settingsDataStore.data.map { it[SettingsKeys.LANGUAGE] ?: "en" }
+    val language: Flow<String> = context.settingsDataStore.data.map { it[SettingsKeys.LANGUAGE] ?: "system" }
     val theme: Flow<String> = context.settingsDataStore.data.map { it[SettingsKeys.THEME] ?: "system" }
     val defaultPreset: Flow<String> = context.settingsDataStore.data.map { it[SettingsKeys.DEFAULT_PRESET] ?: "BALANCED" }
     val defaultFormat: Flow<String> = context.settingsDataStore.data.map { it[SettingsKeys.DEFAULT_FORMAT] ?: "MP4" }

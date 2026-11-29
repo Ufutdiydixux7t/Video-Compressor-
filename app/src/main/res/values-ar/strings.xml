@@ -16,7 +16,7 @@
     <string name="preset_original">قريبة من الأصل</string>
     <string name="preset_original_desc">يحافظ على دقة المصدر مع ضغط خفيف.</string>
     <string name="preset_custom">مخصص</string>
-    <string name="preset_custom_desc">تخصيص جميع الإعدادات.</string>
+    <string name="preset_custom_desc">اختر الدقة ومعدل البت والترميز بنفسك.</string>
     <string name="home_subtitle">قلّل حجم مقاطعك واحفظ نسخة مضغوطة في المعرض.</string>
     <string name="home_card_title">ضغط فيديو</string>
     <string name="home_card_body">اختر الفيديو والصيغة والجودة، ثم احفظ النسخة المضغوطة في مجلد الأفلام.</string>
@@ -86,4 +86,20 @@
     <string name="compression_options">خيارات الضغط</string>
     <string name="compression_options_hint">اختر الصيغة ومستوى الجودة لكل فيديو قبل الضغط.</string>
     <string name="version_label">الإصدار %1$s</string>
+    <string name="follow_system">حسب النظام</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_english">الإنجليزية</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="default_compression">مستوى الضغط الافتراضي</string>
+    <string name="default_output_format">صيغة الإخراج الافتراضية</string>
+    <string name="custom_settings">إعدادات مخصصة</string>
+    <string name="custom_resolution">دقة الفيديو</string>
+    <string name="resolution_original">الأصلية</string>
+    <string name="target_bitrate">معدل البت المستهدف: %1$.1f Mbps</string>
+    <string name="custom_bitrate_hint">اختر معدلًا أقل لتقليل الحجم، أو أعلى للحفاظ على التفاصيل.</string>
+    <string name="video_codec">ترميز الفيديو</string>
+    <string name="codec_h264">H.264 — توافق أوسع</string>
+    <string name="codec_h265">H.265 — حجم أصغر</string>
+    <string name="codec_hint">قد لا تدعم بعض الأجهزة ترميز H.265.</string>
 </resources>
