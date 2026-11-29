@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -26,7 +25,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -93,6 +91,7 @@ fun HomeScreen(navController: NavController, vm: CompressionViewModel) {
             .padding(horizontal = 22.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
+        // Header section: app name + tagline
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -101,8 +100,8 @@ fun HomeScreen(navController: NavController, vm: CompressionViewModel) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(15.dp))
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(16.dp))
                         .background(MaterialTheme.colorScheme.primary),
                     contentAlignment = Alignment.Center
                 ) {
@@ -110,36 +109,44 @@ fun HomeScreen(navController: NavController, vm: CompressionViewModel) {
                         Icons.Outlined.VideoFile,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(25.dp)
+                        modifier = Modifier.size(26.dp)
                     )
                 }
-                Column(Modifier.padding(start = 11.dp)) {
-                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleMedium)
+                Column(Modifier.padding(start = 12.dp)) {
+                    Text(
+                        stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                     Text(
                         stringResource(R.string.home_tagline),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        Spacer(Modifier.height(8.dp))
+
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 stringResource(R.string.home_welcome),
-                style = MaterialTheme.typography.displaySmall,
+                style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.primary
             )
             Text(
                 stringResource(R.string.home_subtitle),
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
             )
         }
 
+        // Main action card
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(30.dp),
+            shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.08f))
         ) {
@@ -148,16 +155,19 @@ fun HomeScreen(navController: NavController, vm: CompressionViewModel) {
                     .fillMaxWidth()
                     .background(
                         Brush.linearGradient(
-                            listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primary.copy(alpha = 0.9f))
+                            listOf(
+                                MaterialTheme.colorScheme.primary,
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.88f)
+                            )
                         )
                     )
-                    .padding(24.dp)
+                    .padding(26.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Box(
                         modifier = Modifier
-                            .size(54.dp)
-                            .clip(CircleShape)
+                            .size(58.dp)
+                            .clip(RoundedCornerShape(16.dp))
                             .background(Champagne.copy(alpha = 0.18f)),
                         contentAlignment = Alignment.Center
                     ) {
@@ -165,24 +175,25 @@ fun HomeScreen(navController: NavController, vm: CompressionViewModel) {
                             Icons.Outlined.VideoFile,
                             contentDescription = null,
                             tint = Champagne,
-                            modifier = Modifier.size(31.dp)
+                            modifier = Modifier.size(32.dp)
                         )
                     }
                     Text(
                         stringResource(R.string.home_card_title),
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.onPrimary
                     )
                     Text(
                         stringResource(R.string.home_card_body),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.82f)
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
+                        textAlign = TextAlign.Center
                     )
                     Button(
                         onClick = { launcher.launch(arrayOf("video/*")) },
                         enabled = !isLoading,
                         modifier = Modifier.fillMaxWidth().height(58.dp),
-                        shape = RoundedCornerShape(20.dp),
+                        shape = RoundedCornerShape(22.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.surface,
                             contentColor = MaterialTheme.colorScheme.primary
@@ -190,7 +201,7 @@ fun HomeScreen(navController: NavController, vm: CompressionViewModel) {
                     ) {
                         if (isLoading) {
                             CircularProgressIndicator(
-                                modifier = Modifier.size(21.dp),
+                                modifier = Modifier.size(22.dp),
                                 strokeWidth = 2.dp,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -198,8 +209,8 @@ fun HomeScreen(navController: NavController, vm: CompressionViewModel) {
                             Icon(Icons.Outlined.VideoFile, contentDescription = null)
                             Text(
                                 stringResource(R.string.choose_video),
-                                modifier = Modifier.padding(start = 9.dp),
-                                style = MaterialTheme.typography.labelLarge
+                                modifier = Modifier.padding(start = 10.dp),
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium)
                             )
                         }
                     }
@@ -209,19 +220,24 @@ fun HomeScreen(navController: NavController, vm: CompressionViewModel) {
 
         if (loadFailed) {
             Card(
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error)
             ) {
-                Text(
-                    stringResource(R.string.video_read_error),
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium
-                )
+                Box(
+                    modifier = Modifier.fillMaxWidth().padding(18.dp),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    Text(
+                        stringResource(R.string.video_read_error),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
             }
         }
 
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
     }
 }

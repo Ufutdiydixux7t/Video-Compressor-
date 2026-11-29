@@ -47,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -87,7 +88,7 @@ fun VideoInfoScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 20.dp, top = 8.dp, bottom = 6.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 20.dp, top = 10.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             TextButton(onClick = { navController.popBackStack() }) {
@@ -95,8 +96,9 @@ fun VideoInfoScreen(
             }
             Text(
                 stringResource(R.string.compression_settings),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(start = 4.dp)
+                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold),
+                modifier = Modifier.padding(start = 8.dp),
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
 
@@ -105,28 +107,30 @@ fun VideoInfoScreen(
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(17.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             VideoThumbnail(
                 source = video.uri,
                 contentDescription = video.name,
-                modifier = Modifier.fillMaxWidth().height(196.dp)
+                modifier = Modifier.fillMaxWidth().height(200.dp)
             )
 
+            Spacer(Modifier.height(8.dp))
             Text(
                 text = video.name,
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium),
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
-                Column(Modifier.padding(horizontal = 18.dp, vertical = 15.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     VideoDetailRow(Icons.Outlined.DataUsage, stringResource(R.string.file_size), formatFileSize(video.size))
                     VideoDetailRow(Icons.Outlined.AccessTime, stringResource(R.string.duration), formatDuration(video.durationMs))
                     VideoDetailRow(
@@ -137,14 +141,14 @@ fun VideoInfoScreen(
                 }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionHeading(stringResource(R.string.output_format))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutputFormat.entries.forEach { format ->
                         val selected = selectedFormat == format
                         Card(
                             modifier = Modifier.weight(1f).clickable { selectedFormat = format },
-                            shape = RoundedCornerShape(18.dp),
+                            shape = RoundedCornerShape(20.dp),
                             colors = CardDefaults.cardColors(
                                 containerColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
                             ),
@@ -154,13 +158,13 @@ fun VideoInfoScreen(
                             )
                         ) {
                             Row(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 14.dp),
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
                                     format.label,
-                                    style = MaterialTheme.typography.titleSmall,
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
                                     color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                                 )
                                 if (selected) {
@@ -168,7 +172,7 @@ fun VideoInfoScreen(
                                         Icons.Outlined.Check,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.secondary,
-                                        modifier = Modifier.size(19.dp)
+                                        modifier = Modifier.size(20.dp)
                                     )
                                 }
                             }
@@ -177,18 +181,18 @@ fun VideoInfoScreen(
                 }
                 Text(
                     stringResource(R.string.output_format_hint),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionHeading(stringResource(R.string.compression_quality))
                 presets.forEach { preset ->
                     val selected = selectedPreset == preset
                     Card(
                         modifier = Modifier.fillMaxWidth().clickable { selectedPreset = preset },
-                        shape = RoundedCornerShape(19.dp),
+                        shape = RoundedCornerShape(20.dp),
                         colors = CardDefaults.cardColors(
                             containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
                         ),
@@ -198,28 +202,28 @@ fun VideoInfoScreen(
                         )
                     ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             RadioButton(selected = selected, onClick = { selectedPreset = preset })
-                            Column(Modifier.weight(1f).padding(start = 4.dp, top = 7.dp, bottom = 7.dp)) {
-                                Text(stringResource(preset.labelRes), style = MaterialTheme.typography.titleSmall)
+                            Column(Modifier.weight(1f).padding(start = 8.dp, top = 8.dp, bottom = 8.dp)) {
+                                Text(stringResource(preset.labelRes), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium))
                                 Text(
                                     stringResource(preset.descriptionRes),
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             if (selected) {
                                 Box(
-                                    modifier = Modifier.size(29.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface),
+                                    modifier = Modifier.size(32.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
                                         Icons.Outlined.Check,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(17.dp)
+                                        modifier = Modifier.size(18.dp)
                                     )
                                 }
                             }
@@ -231,20 +235,26 @@ fun VideoInfoScreen(
             if (selectedPreset == CompressionPreset.CUSTOM) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(22.dp),
+                    shape = RoundedCornerShape(24.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Column(
-                        modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        modifier = Modifier.padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        Text(stringResource(R.string.custom_settings), style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(R.string.custom_resolution), style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(R.string.custom_settings), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium))
+                        Text(stringResource(R.string.custom_resolution), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium))
                         Box {
                             OutlinedButton(onClick = { resolutionMenuExpanded = true }) {
-                                Text(resolutionLabel(selectedResolution))
-                                Icon(Icons.Outlined.ExpandMore, contentDescription = null)
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(resolutionLabel(selectedResolution), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+                                    Icon(Icons.Outlined.ExpandMore, contentDescription = null)
+                                }
                             }
                             DropdownMenu(
                                 expanded = resolutionMenuExpanded,
@@ -252,7 +262,7 @@ fun VideoInfoScreen(
                             ) {
                                 Resolution.entries.forEach { resolution ->
                                     DropdownMenuItem(
-                                        text = { Text(resolutionLabel(resolution)) },
+                                        text = { Text(resolutionLabel(resolution), style = MaterialTheme.typography.bodyMedium) },
                                         onClick = {
                                             selectedResolution = resolution
                                             resolutionMenuExpanded = false
@@ -263,7 +273,7 @@ fun VideoInfoScreen(
                         }
 
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(R.string.target_bitrate, customVideoBitrate / 1_000_000f), modifier = Modifier.weight(1f))
+                            Text(stringResource(R.string.target_bitrate, customVideoBitrate / 1_000_000f), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
                         }
                         Slider(
                             value = customVideoBitrate,
@@ -271,25 +281,25 @@ fun VideoInfoScreen(
                             valueRange = 250_000f..20_000_000f,
                             steps = 38
                         )
-                        Text(stringResource(R.string.custom_bitrate_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.custom_bitrate_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-                        Text(stringResource(R.string.video_codec), style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(R.string.video_codec), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             FilterChip(
                                 selected = selectedCodec == "h264",
                                 onClick = { selectedCodec = "h264" },
-                                label = { Text(stringResource(R.string.codec_h264)) }
+                                label = { Text(stringResource(R.string.codec_h264), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium)) }
                             )
                             FilterChip(
                                 selected = selectedCodec == "h265",
                                 onClick = { selectedCodec = "h265" },
-                                label = { Text(stringResource(R.string.codec_h265)) }
+                                label = { Text(stringResource(R.string.codec_h265), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium)) }
                             )
                         }
-                        Text(stringResource(R.string.codec_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.codec_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -312,11 +322,11 @@ fun VideoInfoScreen(
                     )
                 )
             },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp).height(58.dp),
-            shape = RoundedCornerShape(19.dp)
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp).height(58.dp),
+            shape = RoundedCornerShape(20.dp)
         ) {
             Icon(Icons.Outlined.Movie, contentDescription = null)
-            Text(stringResource(R.string.start_compression), modifier = Modifier.padding(start = 9.dp))
+            Text(stringResource(R.string.start_compression), modifier = Modifier.padding(start = 10.dp), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium))
         }
     }
 }
@@ -334,15 +344,15 @@ private fun VideoDetailRow(
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(11.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(19.dp))
-        Text(label, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.titleSmall)
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+        Text(label, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        Text(value, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium))
     }
 }
 
 @Composable
 private fun SectionHeading(text: String) {
-    Text(text, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+    Text(text, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.primary)
 }

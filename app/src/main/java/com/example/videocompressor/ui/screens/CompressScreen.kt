@@ -35,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -82,107 +83,116 @@ fun CompressScreen(navController: NavController, vm: CompressionViewModel) {
         when (val current = state) {
             is CompressionState.Compressing -> {
                 ScreenHeading(stringResource(R.string.compressing_title))
-                Spacer(Modifier.height(22.dp))
+                Spacer(Modifier.height(24.dp))
                 VideoThumbnail(
                     source = current.video.uri,
                     contentDescription = current.video.name,
-                    modifier = Modifier.fillMaxWidth().height(190.dp)
+                    modifier = Modifier.fillMaxWidth().height(200.dp)
                 )
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(26.dp))
                 Box(contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(
                         progress = { current.progress.coerceIn(0f, 1f) },
-                        modifier = Modifier.size(164.dp),
+                        modifier = Modifier.size(180.dp),
                         strokeWidth = 10.dp,
-                        trackColor = MaterialTheme.colorScheme.surfaceVariant
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                        color = MaterialTheme.colorScheme.primary
                     )
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
                             "${(current.progress * 100).roundToInt()}%",
-                            style = MaterialTheme.typography.headlineMedium
+                            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface
                         )
-                        Text(stringResource(R.string.processing), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            stringResource(R.string.processing),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                     }
                 }
-                Spacer(Modifier.height(22.dp))
+                Spacer(Modifier.height(24.dp))
                 Text(
                     current.video.name,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.titleSmall,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(Modifier.height(20.dp))
-                LinearProgressIndicator(
-                    progress = { current.progress.coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth(),
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(22.dp))
+                LinearProgressIndicator(
+                    progress = { current.progress.coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth().height(8.dp),
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(Modifier.height(24.dp))
                 InfoNote(stringResource(R.string.keep_app_open))
                 Spacer(Modifier.weight(1f))
                 OutlinedButton(
                     onClick = { vm.cancel() },
-                    modifier = Modifier.fillMaxWidth().height(54.dp),
-                    shape = RoundedCornerShape(18.dp)
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    shape = RoundedCornerShape(20.dp)
                 ) { Text(stringResource(R.string.cancel)) }
             }
 
             is CompressionState.Saving -> {
                 Spacer(Modifier.weight(1f))
-                CircularProgressIndicator(strokeWidth = 5.dp, modifier = Modifier.size(66.dp))
-                Spacer(Modifier.height(24.dp))
-                Text(stringResource(R.string.saving_to_gallery), style = MaterialTheme.typography.headlineSmall)
-                Spacer(Modifier.height(9.dp))
-                Text(
-                    stringResource(R.string.saving_hint),
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Box(
+                    modifier = Modifier.size(72.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Outlined.FolderOpen, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(38.dp))
+                }
+                Spacer(Modifier.height(20.dp))
+                Text(stringResource(R.string.saving_to_gallery), style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center)
+                Spacer(Modifier.height(10.dp))
+                Text(stringResource(R.string.saving_hint), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.weight(1f))
             }
 
             is CompressionState.NeedsGalleryPermission -> {
                 Spacer(Modifier.weight(1f))
                 Box(
-                    modifier = Modifier.size(82.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
+                    modifier = Modifier.size(86.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Outlined.FolderOpen, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(36.dp))
+                    Icon(Icons.Outlined.FolderOpen, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp))
                 }
-                Spacer(Modifier.height(18.dp))
-                Text(stringResource(R.string.gallery_permission_title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(10.dp))
-                Text(stringResource(R.string.gallery_permission_body), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(20.dp))
+                Text(stringResource(R.string.gallery_permission_title), style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center)
+                Spacer(Modifier.height(12.dp))
+                Text(stringResource(R.string.gallery_permission_body), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                Spacer(Modifier.height(22.dp))
                 Button(
                     onClick = {
                         permissionDenied = false
                         permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
                     },
-                    modifier = Modifier.fillMaxWidth().height(54.dp),
-                    shape = RoundedCornerShape(18.dp)
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    shape = RoundedCornerShape(20.dp)
                 ) { Text(stringResource(R.string.grant_permission_and_save)) }
                 if (permissionDenied) {
-                    Spacer(Modifier.height(12.dp))
-                    Text(stringResource(R.string.permission_denied), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(14.dp))
+                    Text(stringResource(R.string.permission_denied), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
                 }
                 Spacer(Modifier.weight(1f))
             }
 
             is CompressionState.Completed -> {
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(18.dp))
                 Box(
-                    modifier = Modifier.size(84.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
+                    modifier = Modifier.size(88.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Outlined.Check, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(44.dp))
+                    Icon(Icons.Outlined.Check, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(46.dp))
                 }
-                Spacer(Modifier.height(15.dp))
-                Text(stringResource(R.string.compression_complete), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(6.dp))
-                Text(stringResource(R.string.saved_in_gallery), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(22.dp))
+                Spacer(Modifier.height(18.dp))
+                Text(stringResource(R.string.compression_complete), style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center)
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.saved_in_gallery), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
+                Spacer(Modifier.height(24.dp))
 
                 val difference = current.originalSize - current.compressedSize
                 val differencePercent = if (current.originalSize > 0L) {
@@ -190,11 +200,11 @@ fun CompressScreen(navController: NavController, vm: CompressionViewModel) {
                 } else 0
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
+                    shape = RoundedCornerShape(26.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
-                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
+                    Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         SizeRow(stringResource(R.string.original_video), formatFileSize(current.originalSize))
                         SizeRow(stringResource(R.string.compressed_video), formatFileSize(current.compressedSize))
                         val summary = when {
@@ -204,13 +214,13 @@ fun CompressScreen(navController: NavController, vm: CompressionViewModel) {
                             else -> stringResource(R.string.same_size)
                         }
                         Card(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(18.dp),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
                         ) {
                             Text(
                                 summary,
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp),
-                                style = MaterialTheme.typography.titleSmall,
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
                                 color = MaterialTheme.colorScheme.primary,
                                 textAlign = TextAlign.Center
                             )
@@ -218,7 +228,7 @@ fun CompressScreen(navController: NavController, vm: CompressionViewModel) {
                     }
                 }
 
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(22.dp))
                 Button(
                     onClick = {
                         val mime = if (current.outputPath.endsWith(".3gp", ignoreCase = true)) "video/3gpp" else "video/mp4"
@@ -228,22 +238,22 @@ fun CompressScreen(navController: NavController, vm: CompressionViewModel) {
                         }
                         runCatching { context.startActivity(intent) }
                     },
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
-                    shape = RoundedCornerShape(18.dp)
+                    modifier = Modifier.fillMaxWidth().height(58.dp),
+                    shape = RoundedCornerShape(20.dp)
                 ) {
                     Icon(Icons.Outlined.PlayArrow, contentDescription = null)
-                    Text(stringResource(R.string.open_gallery), modifier = Modifier.padding(start = 8.dp))
+                    Text(stringResource(R.string.open_gallery), modifier = Modifier.padding(start = 10.dp))
                 }
-                TextButton(onClick = { goHome() }) { Text(stringResource(R.string.compress_another)) }
+                TextButton(onClick = { goHome() }, modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.compress_another)) }
             }
 
             is CompressionState.Failed -> {
                 Spacer(Modifier.weight(1f))
-                Text(stringResource(R.string.compression_failed), style = MaterialTheme.typography.headlineSmall)
-                Spacer(Modifier.height(12.dp))
-                Text(current.error, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(22.dp))
-                OutlinedButton(onClick = { navController.popBackStack() }, shape = RoundedCornerShape(18.dp)) {
+                Text(stringResource(R.string.compression_failed), style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center)
+                Spacer(Modifier.height(14.dp))
+                Text(current.error, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
+                Spacer(Modifier.height(24.dp))
+                OutlinedButton(onClick = { navController.popBackStack() }, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().height(56.dp)) {
                     Text(stringResource(R.string.back_to_video))
                 }
                 Spacer(Modifier.weight(1f))
@@ -251,9 +261,9 @@ fun CompressScreen(navController: NavController, vm: CompressionViewModel) {
 
             is CompressionState.Cancelled -> {
                 Spacer(Modifier.weight(1f))
-                Text(stringResource(R.string.compression_cancelled), style = MaterialTheme.typography.headlineSmall)
-                Spacer(Modifier.height(18.dp))
-                Button(onClick = { navController.popBackStack() }, shape = RoundedCornerShape(18.dp)) {
+                Text(stringResource(R.string.compression_cancelled), style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center)
+                Spacer(Modifier.height(20.dp))
+                Button(onClick = { navController.popBackStack() }, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().height(56.dp)) {
                     Text(stringResource(R.string.back_to_video))
                 }
                 Spacer(Modifier.weight(1f))
@@ -261,9 +271,9 @@ fun CompressScreen(navController: NavController, vm: CompressionViewModel) {
 
             else -> {
                 Spacer(Modifier.weight(1f))
-                Text(stringResource(R.string.compression_starting), style = MaterialTheme.typography.titleLarge)
-                Spacer(Modifier.height(18.dp))
-                OutlinedButton(onClick = { navController.popBackStack() }, shape = RoundedCornerShape(18.dp)) {
+                Text(stringResource(R.string.compression_starting), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center)
+                Spacer(Modifier.height(20.dp))
+                OutlinedButton(onClick = { navController.popBackStack() }, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().height(56.dp)) {
                     Text(stringResource(R.string.back))
                 }
                 Spacer(Modifier.weight(1f))
@@ -275,11 +285,11 @@ fun CompressScreen(navController: NavController, vm: CompressionViewModel) {
 @Composable
 private fun ScreenHeading(title: String) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(title, style = MaterialTheme.typography.titleLarge)
+        Text(title, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -287,14 +297,14 @@ private fun ScreenHeading(title: String) {
 private fun InfoNote(text: String) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Text(
             text,
-            modifier = Modifier.fillMaxWidth().padding(15.dp),
-            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
@@ -304,7 +314,7 @@ private fun InfoNote(text: String) {
 @Composable
 private fun SizeRow(label: String, value: String) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.titleSmall)
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        Text(value, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium))
     }
 }
