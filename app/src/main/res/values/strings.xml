@@ -102,4 +102,6 @@
     <string name="codec_h264">H.264 — wider compatibility</string>
     <string name="codec_h265">H.265 — smaller files</string>
     <string name="codec_hint">Some devices may not support H.265 encoding.</string>
+    <string name="splash_tagline">Compress  •  Save  •  Share</string>
+    <string name="splash_loading">Loading…</string>
 </resources>

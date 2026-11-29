@@ -102,4 +102,6 @@
     <string name="codec_h264">H.264 — توافق أوسع</string>
     <string name="codec_h265">H.265 — حجم أصغر</string>
     <string name="codec_hint">قد لا تدعم بعض الأجهزة ترميز H.265.</string>
+    <string name="splash_tagline">اضغط  •  احفظ  •  شارك</string>
+    <string name="splash_loading">جارٍ التحميل…</string>
 </resources>

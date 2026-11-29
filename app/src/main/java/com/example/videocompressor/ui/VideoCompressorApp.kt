@@ -1,10 +1,11 @@
 package com.example.videocompressor.ui
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -33,10 +34,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -58,10 +62,14 @@ import com.example.videocompressor.ui.screens.VideoCompareScreen
 import com.example.videocompressor.ui.screens.VideoInfoScreen
 import com.example.videocompressor.ui.screens.VideoLibraryScreen
 import com.example.videocompressor.ui.theme.Navy
+import com.example.videocompressor.ui.theme.NavySoft
+import com.example.videocompressor.ui.theme.Ivory
+import com.example.videocompressor.ui.theme.Champagne
 import com.example.videocompressor.ui.theme.VideoCompressorTheme
 import com.example.videocompressor.ui.viewmodel.CompressionViewModel
 import com.example.videocompressor.ui.viewmodel.VideoLibraryViewModel
 import kotlinx.coroutines.delay
+import androidx.compose.ui.graphics.drawscope.Stroke
 
 private data class AppTab(
     val route: String,
@@ -102,38 +110,99 @@ fun VideoCompressorApp() {
 
 @Composable
 private fun BrandSplashScreen() {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Navy)
-            .statusBarsPadding()
-            .navigationBarsPadding(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Image(
-            painter = painterResource(R.drawable.brand_mark),
-            contentDescription = stringResource(R.string.app_name),
-            modifier = Modifier.size(112.dp)
-        )
-        Text(
-            text = stringResource(R.string.app_name),
-            modifier = Modifier.padding(top = 20.dp),
-            style = MaterialTheme.typography.headlineMedium,
-            color = Color(0xFFFAF7F1),
-            fontWeight = FontWeight.SemiBold
-        )
-        Text(
-            text = stringResource(R.string.home_tagline),
-            modifier = Modifier.padding(top = 7.dp),
-            style = MaterialTheme.typography.bodyMedium,
-            color = Color(0xFFD4AD68)
-        )
-        CircularProgressIndicator(
-            modifier = Modifier.padding(top = 30.dp).size(24.dp),
-            strokeWidth = 2.dp,
-            color = Color(0xFFD4AD68)
-        )
+    Box(modifier = Modifier.fillMaxSize().background(Ivory)) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val topWave = Path().apply {
+                moveTo(0f, 0f)
+                lineTo(size.width, 0f)
+                lineTo(size.width, size.height * 0.12f)
+                cubicTo(size.width * 0.75f, size.height * 0.23f, size.width * 0.38f, size.height * 0.12f, 0f, size.height * 0.43f)
+                close()
+            }
+            drawPath(topWave, Navy)
+
+            val topShade = Path().apply {
+                moveTo(0f, 0f)
+                lineTo(size.width * 0.70f, 0f)
+                cubicTo(size.width * 0.58f, size.height * 0.15f, size.width * 0.30f, size.height * 0.17f, 0f, size.height * 0.31f)
+                close()
+            }
+            drawPath(topShade, NavySoft.copy(alpha = 0.78f))
+
+            val topGoldEdge = Path().apply {
+                moveTo(0f, size.height * 0.45f)
+                cubicTo(size.width * 0.20f, size.height * 0.28f, size.width * 0.43f, size.height * 0.18f, size.width * 0.67f, size.height * 0.17f)
+                cubicTo(size.width * 0.82f, size.height * 0.17f, size.width * 0.93f, size.height * 0.16f, size.width, size.height * 0.12f)
+            }
+            drawPath(topGoldEdge, Champagne, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round))
+
+            val bottomWave = Path().apply {
+                moveTo(0f, size.height * 0.84f)
+                cubicTo(size.width * 0.20f, size.height * 0.78f, size.width * 0.33f, size.height * 0.92f, size.width * 0.55f, size.height * 0.84f)
+                cubicTo(size.width * 0.76f, size.height * 0.76f, size.width * 0.88f, size.height * 0.88f, size.width, size.height * 0.82f)
+                lineTo(size.width, size.height)
+                lineTo(0f, size.height)
+                close()
+            }
+            drawPath(bottomWave, Navy)
+
+            val bottomShade = Path().apply {
+                moveTo(0f, size.height * 0.91f)
+                cubicTo(size.width * 0.24f, size.height * 0.85f, size.width * 0.40f, size.height * 0.98f, size.width * 0.62f, size.height * 0.90f)
+                cubicTo(size.width * 0.80f, size.height * 0.84f, size.width * 0.91f, size.height * 0.94f, size.width, size.height * 0.90f)
+                lineTo(size.width, size.height)
+                lineTo(0f, size.height)
+                close()
+            }
+            drawPath(bottomShade, NavySoft.copy(alpha = 0.75f))
+
+            val bottomGoldEdge = Path().apply {
+                moveTo(0f, size.height * 0.84f)
+                cubicTo(size.width * 0.20f, size.height * 0.78f, size.width * 0.33f, size.height * 0.92f, size.width * 0.55f, size.height * 0.84f)
+                cubicTo(size.width * 0.76f, size.height * 0.76f, size.width * 0.88f, size.height * 0.88f, size.width, size.height * 0.82f)
+            }
+            drawPath(bottomGoldEdge, Champagne, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round))
+        }
+
+        Column(
+            modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Spacer(Modifier.size(width = 120.dp, height = 140.dp))
+            Text(
+                text = stringResource(R.string.app_name),
+                modifier = Modifier.padding(horizontal = 28.dp),
+                style = MaterialTheme.typography.displaySmall.copy(lineHeight = 43.sp),
+                color = Navy,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                text = stringResource(R.string.splash_tagline),
+                modifier = Modifier.padding(top = 16.dp, start = 24.dp, end = 24.dp),
+                style = MaterialTheme.typography.titleMedium,
+                color = NavySoft,
+                textAlign = TextAlign.Center
+            )
+        }
+
+        Column(
+            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(34.dp),
+                strokeWidth = 3.dp,
+                color = Champagne
+            )
+            Text(
+                text = stringResource(R.string.splash_loading),
+                modifier = Modifier.padding(top = 9.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color(0xFFFAF7F1)
+            )
+        }
     }
 }
 
