@@ -36,8 +36,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,7 +66,6 @@ import com.example.videocompressor.ui.screens.VideoCompareScreen
 import com.example.videocompressor.ui.screens.VideoInfoScreen
 import com.example.videocompressor.ui.screens.VideoLibraryScreen
 import com.example.videocompressor.ui.screens.FirstRunWelcomeScreen
-import com.example.videocompressor.ui.screens.StartupLoadingScreen
 import com.example.videocompressor.ui.theme.Champagne
 import com.example.videocompressor.ui.theme.Ivory
 import com.example.videocompressor.ui.theme.Navy
@@ -91,21 +88,20 @@ fun VideoCompressorApp() {
     val defaultPresetName by settings.defaultPreset.collectAsState(initial = CompressionPreset.BALANCED.name)
     val defaultFormatName by settings.defaultFormat.collectAsState(initial = OutputFormat.MP4.name)
     val defaultSpeedName by settings.defaultSpeed.collectAsState(initial = CompressionSpeed.NORMAL.name)
-    val welcomeShown: Boolean? by settings.welcomeShown.collectAsState(initial = null)
-    val scope = rememberCoroutineScope()
+    var startupComplete by remember { mutableStateOf(false) }
 
     val isDark = when (themeMode) {
         "dark" -> true
         "light" -> false
         else -> androidx.compose.foundation.isSystemInDarkTheme()
     }
-    VideoCompressorTheme(darkTheme = if (welcomeShown != true) false else isDark) {
-        when (welcomeShown) {
-            null -> StartupLoadingScreen()
-            false -> FirstRunWelcomeScreen {
-                scope.launch { settings.setWelcomeShown(true) }
+    VideoCompressorTheme(darkTheme = if (startupComplete) isDark else false) {
+        if (!startupComplete) {
+            FirstRunWelcomeScreen {
+                startupComplete = true
             }
-            true -> MainAppContent(
+        } else {
+            MainAppContent(
                 settings = settings,
                 defaultPresetName = defaultPresetName,
                 defaultFormatName = defaultFormatName,

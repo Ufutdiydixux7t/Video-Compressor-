@@ -55,7 +55,8 @@
     <string name="compression_starting">جارٍ تجهيز الفيديو…</string>
     <string name="about_app">حول ضاغط الفيديو</string>
     <string name="settings_info">اختر MP4 أو 3GP ومستوى الضغط قبل كل عملية. تُحفظ الفيديوهات المكتملة في Movies / VideoCompressor.</string>
-    <string name="developer_credit">تم تطويره بواسطة م/محمد المدي</string>
+    <string name="developer_credit_ar">تم تطويره بواسطة م/محمد المدي</string>
+    <string name="developer_credit_en">Developed by MOHAMMED AL-MADDI</string>
     <string name="unknown_size">غير معروف</string>
     <string name="size_comparison_unavailable">تعذرت قراءة حجم الفيديو الأصلي، لذلك لا يمكن حساب الفرق.</string>
     <string name="video_library">مكتبة الفيديو</string>

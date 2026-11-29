@@ -36,6 +36,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
@@ -49,6 +50,13 @@ import kotlinx.coroutines.launch
 @Composable
 fun SettingsScreen(settings: SettingsDataStore) {
     val language by settings.language.collectAsState(initial = "system")
+    val systemLanguage = LocalConfiguration.current.locales[0]?.language.orEmpty()
+    val developerCreditResource = when {
+        language == "ar" -> R.string.developer_credit_ar
+        language == "en" -> R.string.developer_credit_en
+        systemLanguage.startsWith("ar", ignoreCase = true) -> R.string.developer_credit_ar
+        else -> R.string.developer_credit_en
+    }
     val theme by settings.theme.collectAsState(initial = "system")
     val defaultPreset by settings.defaultPreset.collectAsState(initial = CompressionPreset.BALANCED.name)
     val defaultFormat by settings.defaultFormat.collectAsState(initial = OutputFormat.MP4.name)
@@ -137,7 +145,7 @@ fun SettingsScreen(settings: SettingsDataStore) {
                     Text(stringResource(R.string.settings_info), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        stringResource(R.string.developer_credit),
+                        stringResource(developerCreditResource),
                         style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.primary
                     )
