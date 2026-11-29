@@ -29,6 +29,12 @@ enum class OutputFormat(val label: String, val mimeType: String, val extension: 
     THREE_GPP("3GP", "video/3gpp", ".3gp")
 }
 
+enum class CompressionSpeed(val labelRes: Int, val descriptionRes: Int) {
+    FAST(R.string.speed_fast, R.string.speed_fast_desc),
+    NORMAL(R.string.speed_normal, R.string.speed_normal_desc),
+    SLOW(R.string.speed_slow, R.string.speed_slow_desc)
+}
+
 data class CustomSettings(
     val resolution: Resolution = Resolution.ORIGINAL,
     val videoBitrate: Int = 0,
@@ -54,9 +60,10 @@ data class CompressionConfig(
     val preset: CompressionPreset = CompressionPreset.BALANCED,
     val customSettings: CustomSettings = CustomSettings(),
     val outputFileName: String = "",
-    val outputFormat: OutputFormat = OutputFormat.MP4
+    val outputFormat: OutputFormat = OutputFormat.MP4,
+    val speed: CompressionSpeed = CompressionSpeed.NORMAL
 ) {
-    fun getVideoBitrate(video: VideoInfo): Int {
+    private fun getPresetVideoBitrate(video: VideoInfo): Int {
         if (preset == CompressionPreset.CUSTOM) {
             return customSettings.videoBitrate.takeIf { it > 0 }
                 ?.coerceIn(180_000, 50_000_000)
@@ -83,6 +90,18 @@ data class CompressionConfig(
         return minOf(cap, (estimatedSourceBitrate * compressionRatio).toInt().coerceAtLeast(180_000))
     }
 
+    fun getVideoBitrate(video: VideoInfo): Int {
+        val presetBitrate = getPresetVideoBitrate(video)
+        val sourceBitrate = video.sourceBitrate.takeIf { it > 0 }
+            ?: if (video.durationMs > 0) ((video.size * 8_000L) / video.durationMs).toInt() else presetBitrate
+        return when (speed) {
+            CompressionSpeed.FAST -> (presetBitrate * 0.70).toInt().coerceAtLeast(180_000)
+            CompressionSpeed.NORMAL -> presetBitrate
+            CompressionSpeed.SLOW -> maxOf(presetBitrate, (sourceBitrate * 0.85).toInt())
+                .coerceIn(180_000, 50_000_000)
+        }
+    }
+
     fun getTargetHeight(video: VideoInfo): Int {
         val sourceHeight = video.height.takeIf { it > 0 } ?: 720
         val presetLimit = when (preset) {
@@ -93,7 +112,18 @@ data class CompressionConfig(
             CompressionPreset.ORIGINAL -> sourceHeight
             CompressionPreset.CUSTOM -> customSettings.resolution.height ?: sourceHeight
         }
-        return minOf(sourceHeight, presetLimit).coerceAtLeast(2)
+        val target = when (speed) {
+            CompressionSpeed.FAST -> minOf(sourceHeight, presetLimit, 720)
+            CompressionSpeed.NORMAL -> minOf(sourceHeight, presetLimit)
+            CompressionSpeed.SLOW -> {
+                if (preset == CompressionPreset.CUSTOM && customSettings.resolution != Resolution.ORIGINAL) {
+                    minOf(sourceHeight, customSettings.resolution.height ?: sourceHeight)
+                } else {
+                    sourceHeight
+                }
+            }
+        }
+        return target.coerceAtLeast(2)
     }
 }
 
@@ -105,7 +135,8 @@ sealed class CompressionState {
         val video: VideoInfo,
         val outputPath: String,
         val outputFormat: OutputFormat,
-        val preset: CompressionPreset
+        val preset: CompressionPreset,
+        val speed: CompressionSpeed = CompressionSpeed.NORMAL
     ) : CompressionState()
     data class Completed(
         val video: VideoInfo,

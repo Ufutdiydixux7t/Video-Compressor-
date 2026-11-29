@@ -18,7 +18,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.AspectRatio
 import androidx.compose.material.icons.outlined.Check
@@ -36,7 +35,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -50,10 +48,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
 import com.example.videocompressor.R
 import com.example.videocompressor.data.CompressionConfig
 import com.example.videocompressor.data.CompressionPreset
+import com.example.videocompressor.data.CompressionSpeed
 import com.example.videocompressor.data.CustomSettings
 import com.example.videocompressor.data.OutputFormat
 import com.example.videocompressor.data.Resolution
@@ -64,10 +62,10 @@ import com.example.videocompressor.ui.formatFileSize
 
 @Composable
 fun VideoInfoScreen(
-    navController: NavController,
     video: VideoInfo,
     defaultPresetName: String,
     defaultFormatName: String,
+    defaultSpeedName: String = CompressionSpeed.NORMAL.name,
     onStartCompression: (CompressionConfig) -> Unit
 ) {
     val initialPreset = remember(defaultPresetName) {
@@ -76,8 +74,12 @@ fun VideoInfoScreen(
     val initialFormat = remember(defaultFormatName) {
         runCatching { OutputFormat.valueOf(defaultFormatName) }.getOrDefault(OutputFormat.MP4)
     }
+    val initialSpeed = remember(defaultSpeedName) {
+        runCatching { CompressionSpeed.valueOf(defaultSpeedName) }.getOrDefault(CompressionSpeed.NORMAL)
+    }
     var selectedFormat by remember(video.uri, initialFormat) { mutableStateOf(initialFormat) }
     var selectedPreset by remember(video.uri, initialPreset) { mutableStateOf(initialPreset) }
+    var selectedSpeed by remember(video.uri, initialSpeed) { mutableStateOf(initialSpeed) }
     var selectedResolution by remember(video.uri) { mutableStateOf(Resolution.ORIGINAL) }
     var customVideoBitrate by remember(video.uri) {
         mutableStateOf((video.sourceBitrate.takeIf { it > 0 } ?: 2_500_000).coerceIn(250_000, 20_000_000).toFloat())
@@ -91,13 +93,9 @@ fun VideoInfoScreen(
             modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 20.dp, top = 10.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = { navController.popBackStack() }) {
-                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.back))
-            }
             Text(
                 stringResource(R.string.compression_settings),
                 style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold),
-                modifier = Modifier.padding(start = 8.dp),
                 color = MaterialTheme.colorScheme.onSurface
             )
         }
@@ -303,6 +301,43 @@ fun VideoInfoScreen(
                     }
                 }
             }
+
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionHeading(stringResource(R.string.compression_speed))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    CompressionSpeed.entries.forEach { speed ->
+                        val selected = selectedSpeed == speed
+                        Card(
+                            modifier = Modifier.weight(1f).clickable { selectedSpeed = speed },
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
+                            ),
+                            border = BorderStroke(
+                                1.dp,
+                                if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                            )
+                        ) {
+                            Text(
+                                stringResource(speed.labelRes),
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 14.dp),
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+                Text(
+                    stringResource(selectedSpeed.descriptionRes),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             Spacer(Modifier.height(4.dp))
         }
 
@@ -318,7 +353,8 @@ fun VideoInfoScreen(
                     CompressionConfig(
                         preset = selectedPreset,
                         customSettings = custom,
-                        outputFormat = selectedFormat
+                        outputFormat = selectedFormat,
+                        speed = selectedSpeed
                     )
                 )
             },

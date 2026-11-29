@@ -104,4 +104,12 @@
     <string name="codec_hint">Some devices may not support H.265 encoding.</string>
     <string name="splash_tagline">Compress  •  Save  •  Share</string>
     <string name="splash_loading">Loading…</string>
+    <string name="compression_speed">Compression speed</string>
+    <string name="speed_fast">Fast</string>
+    <string name="speed_fast_desc">Prioritizes processing time with lower output resolution and bitrate. Actual speed depends on your device.</string>
+    <string name="speed_normal">Normal</string>
+    <string name="speed_normal_desc">Uses the selected compression level with the usual resolution and quality balance.</string>
+    <string name="speed_slow">Slow</string>
+    <string name="speed_slow_desc">Prioritizes source resolution and detail with a higher bitrate; export may take longer.</string>
+    <string name="default_compression_speed">Default compression speed</string>
 </resources>

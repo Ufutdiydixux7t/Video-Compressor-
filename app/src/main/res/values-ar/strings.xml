@@ -104,4 +104,12 @@
     <string name="codec_hint">قد لا تدعم بعض الأجهزة ترميز H.265.</string>
     <string name="splash_tagline">اضغط  •  احفظ  •  شارك</string>
     <string name="splash_loading">جارٍ التحميل…</string>
+    <string name="compression_speed">سرعة الضغط</string>
+    <string name="speed_fast">عالية</string>
+    <string name="speed_fast_desc">تعطي الأولوية لوقت المعالجة بخفض الدقة ومعدل البت. تعتمد السرعة الفعلية على الجهاز.</string>
+    <string name="speed_normal">طبيعية</string>
+    <string name="speed_normal_desc">تستخدم مستوى الضغط المحدد مع التوازن المعتاد بين الدقة والجودة.</string>
+    <string name="speed_slow">بطيئة</string>
+    <string name="speed_slow_desc">تعطي الأولوية لدقة المصدر وتفاصيله بمعدل بت أعلى؛ وقد يستغرق التصدير وقتًا أطول.</string>
+    <string name="default_compression_speed">سرعة الضغط الافتراضية</string>
 </resources>

@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import com.example.videocompressor.R
 import com.example.videocompressor.data.CompressionPreset
+import com.example.videocompressor.data.CompressionSpeed
 import com.example.videocompressor.data.OutputFormat
 import com.example.videocompressor.data.SettingsDataStore
 import kotlinx.coroutines.launch
@@ -51,6 +52,7 @@ fun SettingsScreen(settings: SettingsDataStore) {
     val theme by settings.theme.collectAsState(initial = "system")
     val defaultPreset by settings.defaultPreset.collectAsState(initial = CompressionPreset.BALANCED.name)
     val defaultFormat by settings.defaultFormat.collectAsState(initial = OutputFormat.MP4.name)
+    val defaultSpeed by settings.defaultSpeed.collectAsState(initial = CompressionSpeed.NORMAL.name)
     val scope = rememberCoroutineScope()
 
     val presets = CompressionPreset.entries.map { it.name to stringResource(it.labelRes) }
@@ -105,6 +107,14 @@ fun SettingsScreen(settings: SettingsDataStore) {
                 selected = defaultPreset,
                 options = presets,
                 onSelected = { value -> scope.launch { settings.setDefaultPreset(value) } }
+            )
+        }
+
+        PreferenceCard(title = stringResource(R.string.default_compression_speed)) {
+            PreferenceDropdown(
+                selected = defaultSpeed,
+                options = CompressionSpeed.entries.map { it.name to stringResource(it.labelRes) },
+                onSelected = { value -> scope.launch { settings.setDefaultSpeed(value) } }
             )
         }
 

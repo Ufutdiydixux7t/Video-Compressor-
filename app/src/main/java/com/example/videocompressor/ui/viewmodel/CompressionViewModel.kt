@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.videocompressor.core.VideoCompressorEngine
 import com.example.videocompressor.data.CompressedVideo
 import com.example.videocompressor.data.CompressionConfig
+import com.example.videocompressor.data.CompressionSpeed
 import com.example.videocompressor.data.CompressionState
 import com.example.videocompressor.data.GalleryPermissionRequiredException
 import com.example.videocompressor.data.GallerySaver
@@ -69,7 +70,8 @@ class CompressionViewModel(app: Application) : AndroidViewModel(app) {
                     video = video,
                     outputPath = path,
                     outputFormat = config.outputFormat,
-                    preset = config.preset
+                    preset = config.preset,
+                    speed = config.speed
                 )
             } catch (error: Exception) {
                 _state.value = CompressionState.Failed(
@@ -113,7 +115,8 @@ class CompressionViewModel(app: Application) : AndroidViewModel(app) {
                 val galleryUri = GallerySaver.save(getApplication(), outputFile, pending.outputFormat)
                 val config = CompressionConfig(
                     preset = pending.preset,
-                    outputFormat = pending.outputFormat
+                    outputFormat = pending.outputFormat,
+                    speed = pending.speed
                 )
                 recordCompression(pending.video, galleryUri.toString(), outputFile, config)
                 _state.value = CompressionState.Completed(

@@ -1,6 +1,8 @@
 package com.example.videocompressor.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,10 +25,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -48,6 +52,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.videocompressor.R
 import com.example.videocompressor.data.CompressionPreset
+import com.example.videocompressor.data.CompressionSpeed
 import com.example.videocompressor.data.OutputFormat
 import com.example.videocompressor.data.SettingsDataStore
 import com.example.videocompressor.ui.screens.CompressScreen
@@ -56,10 +61,12 @@ import com.example.videocompressor.ui.screens.SettingsScreen
 import com.example.videocompressor.ui.screens.VideoCompareScreen
 import com.example.videocompressor.ui.screens.VideoInfoScreen
 import com.example.videocompressor.ui.screens.VideoLibraryScreen
+import com.example.videocompressor.ui.screens.FirstRunWelcomeScreen
 import com.example.videocompressor.ui.theme.Navy
 import com.example.videocompressor.ui.theme.VideoCompressorTheme
 import com.example.videocompressor.ui.viewmodel.CompressionViewModel
 import com.example.videocompressor.ui.viewmodel.VideoLibraryViewModel
+import kotlinx.coroutines.launch
 
 private data class AppTab(
     val route: String,
@@ -74,18 +81,28 @@ fun VideoCompressorApp() {
     val themeMode by settings.theme.collectAsState(initial = "system")
     val defaultPresetName by settings.defaultPreset.collectAsState(initial = CompressionPreset.BALANCED.name)
     val defaultFormatName by settings.defaultFormat.collectAsState(initial = OutputFormat.MP4.name)
+    val defaultSpeedName by settings.defaultSpeed.collectAsState(initial = CompressionSpeed.NORMAL.name)
+    val welcomeShown: Boolean? by settings.welcomeShown.collectAsState(initial = null)
+    val scope = rememberCoroutineScope()
 
     val isDark = when (themeMode) {
         "dark" -> true
         "light" -> false
         else -> androidx.compose.foundation.isSystemInDarkTheme()
     }
-    VideoCompressorTheme(darkTheme = isDark) {
-        MainAppContent(
-            settings = settings,
-            defaultPresetName = defaultPresetName,
-            defaultFormatName = defaultFormatName
-        )
+    VideoCompressorTheme(darkTheme = if (welcomeShown == false) false else isDark) {
+        when (welcomeShown) {
+            null -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+            false -> FirstRunWelcomeScreen {
+                scope.launch { settings.setWelcomeShown(true) }
+            }
+            true -> MainAppContent(
+                settings = settings,
+                defaultPresetName = defaultPresetName,
+                defaultFormatName = defaultFormatName,
+                defaultSpeedName = defaultSpeedName
+            )
+        }
     }
 }
 
@@ -94,7 +111,8 @@ fun VideoCompressorApp() {
 private fun MainAppContent(
     settings: SettingsDataStore,
     defaultPresetName: String,
-    defaultFormatName: String
+    defaultFormatName: String,
+    defaultSpeedName: String
 ) {
     val navController = rememberNavController()
     val compressionViewModel: CompressionViewModel = viewModel()
@@ -110,18 +128,26 @@ private fun MainAppContent(
     )
     val showBottomBar = currentRoute in setOf("home", "library", "settings")
 
-    val showBackButton = currentRoute !in setOf("home")
+    val showBackButton = currentRoute !in setOf("home", "library", "settings")
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+                    androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
+                        Image(
+                            painter = painterResource(R.drawable.app_logo),
+                            contentDescription = null,
+                            modifier = Modifier.size(36.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(start = 10.dp)
+                        )
+                    }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
@@ -182,10 +208,10 @@ private fun MainAppContent(
                 val video = compressionViewModel.selected.collectAsState().value
                 if (video != null) {
                     VideoInfoScreen(
-                        navController = navController,
                         video = video,
                         defaultPresetName = defaultPresetName,
-                        defaultFormatName = defaultFormatName
+                        defaultFormatName = defaultFormatName,
+                        defaultSpeedName = defaultSpeedName
                     ) { config ->
                         compressionViewModel.start(video, config, context.cacheDir)
                         navController.navigate("compress")
