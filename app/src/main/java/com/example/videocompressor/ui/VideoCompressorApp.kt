@@ -177,7 +177,7 @@ private fun MainAppContent(
         },
         bottomBar = {
             if (showBottomBar) {
-                val pillShape = RoundedCornerShape(30.dp)
+                val pillShape = RoundedCornerShape(percent = 50)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -202,15 +202,15 @@ private fun MainAppContent(
                                 icon = {
                                     Box(
                                         modifier = Modifier
-                                            .size(38.dp)
+                                            .size(40.dp)
                                             .shadow(
-                                                elevation = if (selected) 6.dp else 0.dp,
+                                                elevation = if (selected) 8.dp else 0.dp,
                                                 shape = CircleShape,
-                                                ambientColor = Champagne.copy(alpha = 0.30f),
-                                                spotColor = Champagne.copy(alpha = 0.34f)
+                                                ambientColor = Champagne.copy(alpha = 0.46f),
+                                                spotColor = Champagne.copy(alpha = 0.50f)
                                             )
                                             .background(
-                                                color = if (selected) Color.White else Color.Transparent,
+                                                color = if (selected) Champagne else Color.Transparent,
                                                 shape = CircleShape
                                             ),
                                         contentAlignment = Alignment.Center
@@ -220,7 +220,7 @@ private fun MainAppContent(
                                 },
                                 label = { Text(stringResource(tab.label), style = MaterialTheme.typography.labelSmall) },
                                 colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = Champagne,
+                                    selectedIconColor = Navy,
                                     selectedTextColor = Champagne,
                                     indicatorColor = Color.Transparent,
                                     unselectedIconColor = Ivory.copy(alpha = 0.76f),
