@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -34,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.os.LocaleListCompat
 import com.example.videocompressor.R
 import com.example.videocompressor.data.CompressionPreset
 import com.example.videocompressor.data.OutputFormat
@@ -73,7 +75,12 @@ fun SettingsScreen(settings: SettingsDataStore) {
                     "en" to stringResource(R.string.language_english)
                 ),
                 selected = language,
-                onSelected = { value -> scope.launch { settings.setLanguage(value) } }
+                onSelected = {
+                    value -> scope.launch {
+                        settings.setLanguage(value)
+                        applyAppLanguage(value)
+                    }
+                }
             )
         }
 
@@ -123,6 +130,17 @@ fun SettingsScreen(settings: SettingsDataStore) {
                 }
             }
         }
+    }
+}
+
+private fun applyAppLanguage(language: String) {
+    val requested = if (language == "system") {
+        LocaleListCompat.getEmptyLocaleList()
+    } else {
+        LocaleListCompat.forLanguageTags(language)
+    }
+    if (AppCompatDelegate.getApplicationLocales().toLanguageTags() != requested.toLanguageTags()) {
+        AppCompatDelegate.setApplicationLocales(requested)
     }
 }
 
