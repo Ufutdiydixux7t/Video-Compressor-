@@ -6,7 +6,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-val Typography = Typography(
+private val BaseTypography = Typography(
     displaySmall = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Bold,
@@ -74,4 +74,28 @@ val Typography = Typography(
         fontSize = 12.sp,
         lineHeight = 16.sp
     )
+)
+
+private fun compact(style: TextStyle) = style.copy(
+    fontSize = style.fontSize * 0.93f,
+    lineHeight = style.lineHeight * 0.95f
+)
+
+/** A compact scale applied consistently to every Material text role. */
+val Typography = Typography(
+    displayLarge = compact(BaseTypography.displayLarge),
+    displayMedium = compact(BaseTypography.displayMedium),
+    displaySmall = compact(BaseTypography.displaySmall),
+    headlineLarge = compact(BaseTypography.headlineLarge),
+    headlineMedium = compact(BaseTypography.headlineMedium),
+    headlineSmall = compact(BaseTypography.headlineSmall),
+    titleLarge = compact(BaseTypography.titleLarge),
+    titleMedium = compact(BaseTypography.titleMedium),
+    titleSmall = compact(BaseTypography.titleSmall),
+    bodyLarge = compact(BaseTypography.bodyLarge),
+    bodyMedium = compact(BaseTypography.bodyMedium),
+    bodySmall = compact(BaseTypography.bodySmall),
+    labelLarge = compact(BaseTypography.labelLarge),
+    labelMedium = compact(BaseTypography.labelMedium),
+    labelSmall = compact(BaseTypography.labelSmall)
 )

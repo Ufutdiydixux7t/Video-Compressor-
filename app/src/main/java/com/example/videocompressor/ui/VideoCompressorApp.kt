@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.shadow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Home
@@ -63,6 +65,8 @@ import com.example.videocompressor.ui.screens.VideoInfoScreen
 import com.example.videocompressor.ui.screens.VideoLibraryScreen
 import com.example.videocompressor.ui.screens.FirstRunWelcomeScreen
 import com.example.videocompressor.ui.screens.StartupLoadingScreen
+import com.example.videocompressor.ui.theme.Champagne
+import com.example.videocompressor.ui.theme.Ivory
 import com.example.videocompressor.ui.theme.Navy
 import com.example.videocompressor.ui.theme.VideoCompressorTheme
 import com.example.videocompressor.ui.viewmodel.CompressionViewModel
@@ -145,25 +149,25 @@ private fun MainAppContent(
                         Text(
                             text = stringResource(R.string.app_name),
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = Ivory,
                             modifier = Modifier.padding(start = 10.dp)
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface
+                    containerColor = Navy,
+                    titleContentColor = Ivory
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surface),
+                    .background(Navy),
                 navigationIcon = {
                     if (showBackButton) {
                         IconButton(onClick = { navController.popBackStack() }) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                                 contentDescription = stringResource(R.string.back),
-                                tint = MaterialTheme.colorScheme.onSurface,
+                                tint = Champagne,
                                 modifier = Modifier.size(24.dp)
                             )
                         }
@@ -174,22 +178,40 @@ private fun MainAppContent(
         bottomBar = {
             if (showBottomBar) {
                 NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    contentColor = MaterialTheme.colorScheme.onSurface
+                    containerColor = Navy,
+                    contentColor = Ivory
                 ) {
                     tabs.forEach { tab ->
                         val selected = currentDestination?.hierarchy?.any { it.route == tab.route } == true
                         NavigationBarItem(
                             selected = selected,
                             onClick = { navigateToTab(navController, tab.route) },
-                            icon = { Icon(tab.icon, contentDescription = null) },
-                            label = { Text(stringResource(tab.label)) },
+                            icon = {
+                                Box(
+                                    modifier = Modifier
+                                        .size(38.dp)
+                                        .shadow(
+                                            elevation = if (selected) 7.dp else 0.dp,
+                                            shape = CircleShape,
+                                            ambientColor = Champagne.copy(alpha = 0.30f),
+                                            spotColor = Champagne.copy(alpha = 0.34f)
+                                        )
+                                        .background(
+                                            color = if (selected) Champagne.copy(alpha = 0.14f) else Color.Transparent,
+                                            shape = CircleShape
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(tab.icon, contentDescription = null, modifier = Modifier.size(21.dp))
+                                }
+                            },
+                            label = { Text(stringResource(tab.label), style = MaterialTheme.typography.labelSmall) },
                             colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-                                selectedTextColor = MaterialTheme.colorScheme.primary,
-                                indicatorColor = MaterialTheme.colorScheme.primary,
-                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                selectedIconColor = Champagne,
+                                selectedTextColor = Champagne,
+                                indicatorColor = Champagne.copy(alpha = 0.12f),
+                                unselectedIconColor = Ivory.copy(alpha = 0.76f),
+                                unselectedTextColor = Ivory.copy(alpha = 0.76f)
                             )
                         )
                     }
