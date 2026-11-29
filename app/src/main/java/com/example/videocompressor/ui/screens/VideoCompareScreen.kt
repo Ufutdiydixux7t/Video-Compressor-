@@ -43,7 +43,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.videocompressor.R
-import com.example.videocompressor.data.CompressedVideo
 import com.example.videocompressor.ui.VideoThumbnail
 import com.example.videocompressor.ui.formatFileSize
 import com.example.videocompressor.ui.viewmodel.VideoLibraryViewModel

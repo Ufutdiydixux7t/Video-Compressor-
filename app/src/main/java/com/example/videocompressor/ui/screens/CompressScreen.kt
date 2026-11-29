@@ -143,7 +143,7 @@ fun CompressScreen(navController: NavController, vm: CompressionViewModel) {
                     modifier = Modifier.size(72.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Outlined.FolderOpen, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(38.dp))
+                    Icon(imageVector = Icons.Outlined.FolderOpen, contentDescription = null, modifier = Modifier.size(38.dp), tint = MaterialTheme.colorScheme.primary)
                 }
                 Spacer(Modifier.height(20.dp))
                 Text(stringResource(R.string.saving_to_gallery), style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center)
@@ -158,7 +158,7 @@ fun CompressScreen(navController: NavController, vm: CompressionViewModel) {
                     modifier = Modifier.size(86.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Outlined.FolderOpen, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp))
+                    Icon(imageVector = Icons.Outlined.FolderOpen, contentDescription = null, modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.primary)
                 }
                 Spacer(Modifier.height(20.dp))
                 Text(stringResource(R.string.gallery_permission_title), style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center)
@@ -186,7 +186,7 @@ fun CompressScreen(navController: NavController, vm: CompressionViewModel) {
                     modifier = Modifier.size(88.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Outlined.Check, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(46.dp))
+                    Icon(imageVector = Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(46.dp), tint = MaterialTheme.colorScheme.secondary)
                 }
                 Spacer(Modifier.height(18.dp))
                 Text(stringResource(R.string.compression_complete), style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center)
