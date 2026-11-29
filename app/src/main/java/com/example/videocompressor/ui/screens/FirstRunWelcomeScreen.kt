@@ -93,17 +93,20 @@ fun FirstRunWelcomeScreen(onFinished: () -> Unit) {
         }
 
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+            val logoSize = (maxWidth * 0.39f).coerceIn(112.dp, 154.dp)
+            val topPadding = maxHeight * 0.22f
+            val bottomPadding = maxHeight * 0.055f
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = 30.dp)
-                    .padding(top = maxHeight * 0.22f, bottom = maxHeight * 0.055f),
+                    .padding(top = topPadding, bottom = bottomPadding),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Image(
                     painter = painterResource(R.drawable.app_logo),
                     contentDescription = stringResource(R.string.app_name),
-                    modifier = Modifier.size((maxWidth * 0.39f).coerceIn(112.dp, 154.dp))
+                    modifier = Modifier.size(logoSize)
                 )
                 Spacer(Modifier.height(16.dp))
                 Text(
