@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 
 val Context.settingsDataStore by preferencesDataStore(name = "settings")
@@ -28,7 +29,9 @@ class SettingsDataStore(private val context: Context) {
     val defaultPreset: Flow<String> = context.settingsDataStore.data.map { it[SettingsKeys.DEFAULT_PRESET] ?: "BALANCED" }
     val defaultFormat: Flow<String> = context.settingsDataStore.data.map { it[SettingsKeys.DEFAULT_FORMAT] ?: "MP4" }
     val defaultSpeed: Flow<String> = context.settingsDataStore.data.map { it[SettingsKeys.DEFAULT_SPEED] ?: "NORMAL" }
-    val welcomeShown: Flow<Boolean?> = context.settingsDataStore.data.map { it[SettingsKeys.WELCOME_SHOWN] }
+    val welcomeShown: Flow<Boolean?> = context.settingsDataStore.data
+        .map { it[SettingsKeys.WELCOME_SHOWN] ?: false }
+        .catch { emit(false) }
     val audioPreserve: Flow<Boolean> = context.settingsDataStore.data.map { it[SettingsKeys.AUDIO_PRESERVE] ?: true }
     val notifications: Flow<Boolean> = context.settingsDataStore.data.map { it[SettingsKeys.NOTIFICATIONS] ?: true }
 

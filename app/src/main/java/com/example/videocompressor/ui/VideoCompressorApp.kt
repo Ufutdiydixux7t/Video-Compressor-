@@ -62,6 +62,7 @@ import com.example.videocompressor.ui.screens.VideoCompareScreen
 import com.example.videocompressor.ui.screens.VideoInfoScreen
 import com.example.videocompressor.ui.screens.VideoLibraryScreen
 import com.example.videocompressor.ui.screens.FirstRunWelcomeScreen
+import com.example.videocompressor.ui.screens.StartupLoadingScreen
 import com.example.videocompressor.ui.theme.Navy
 import com.example.videocompressor.ui.theme.VideoCompressorTheme
 import com.example.videocompressor.ui.viewmodel.CompressionViewModel
@@ -90,9 +91,9 @@ fun VideoCompressorApp() {
         "light" -> false
         else -> androidx.compose.foundation.isSystemInDarkTheme()
     }
-    VideoCompressorTheme(darkTheme = if (welcomeShown == false) false else isDark) {
+    VideoCompressorTheme(darkTheme = if (welcomeShown != true) false else isDark) {
         when (welcomeShown) {
-            null -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+            null -> StartupLoadingScreen()
             false -> FirstRunWelcomeScreen {
                 scope.launch { settings.setWelcomeShown(true) }
             }

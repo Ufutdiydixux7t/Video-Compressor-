@@ -143,3 +143,26 @@ fun FirstRunWelcomeScreen(onFinished: () -> Unit) {
         }
     }
 }
+
+@Composable
+fun StartupLoadingScreen() {
+    Box(
+        modifier = Modifier.fillMaxSize().background(Ivory),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Image(
+                painter = painterResource(R.drawable.app_logo),
+                contentDescription = stringResource(R.string.app_name),
+                modifier = Modifier.size(84.dp)
+            )
+            Spacer(Modifier.height(20.dp))
+            CircularProgressIndicator(
+                modifier = Modifier.size(28.dp),
+                color = Champagne,
+                trackColor = Navy.copy(alpha = 0.12f),
+                strokeWidth = 3.dp
+            )
+        }
+    }
+}
